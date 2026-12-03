@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Coast &amp; Crown mark">
+  <circle cx="60" cy="60" r="56" fill="#1F4D3A"/>
+  <circle cx="60" cy="60" r="50" fill="none" stroke="#E3A82B" stroke-width="2"/>
+  <!-- crown -->
+  <path d="M34 62 L38 36 L50 50 L60 30 L70 50 L82 36 L86 62 Z" fill="#E3A82B"/>
+  <circle cx="38" cy="34" r="3.5" fill="#E3A82B"/>
+  <circle cx="60" cy="28" r="3.5" fill="#E3A82B"/>
+  <circle cx="82" cy="34" r="3.5" fill="#E3A82B"/>
+  <rect x="34" y="64" width="52" height="5" rx="1.5" fill="#E3A82B"/>
+  <!-- waves (the coast) -->
+  <path d="M28 80 q8 -7 16 0 t16 0 t16 0 t16 0" fill="none" stroke="#D2601A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M34 91 q6.5 -6 13 0 t13 0 t13 0 t13 0" fill="none" stroke="#F4EBDA" stroke-width="3" stroke-linecap="round"/>
+</svg>
