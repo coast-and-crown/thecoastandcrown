@@ -1,22 +1,25 @@
-// SAMPLE PRODUCTS — placeholders until real products, photos and prices
-// are added (these will later come from the Supabase database).
+// SAMPLE PRODUCTS: placeholders until the real products, photos and prices
+// are added (these will move to the Supabase database).
+// To show a photo, add  image: "images/your-photo.jpg"  to a product.
 const PRODUCTS = [
   { id: "shea-butter", name: "Raw Shea Butter", category: "beauty", price: 18,
-    desc: "Unrefined, hand-whipped shea from northern Côte d'Ivoire.", color: "#C98F2A", sample: true },
+    desc: "Unrefined, hand-whipped shea from Côte d'Ivoire.", sample: true },
   { id: "black-soap", name: "African Black Soap", category: "beauty", price: 12,
-    desc: "Traditional plantain-ash soap for face and body.", color: "#4A3A2A", sample: true },
-  { id: "hair-oil", name: "Botanical Hair Oil", category: "beauty", price: 22,
-    desc: "A rich blend of natural oils for growth and shine.", color: "#B5651D", sample: true },
-  { id: "wax-dress", name: "Wax Print Maxi Dress", category: "fashion", price: 78,
-    desc: "Bold wax-print cotton, tailored in Grand-Bassam.", color: "#D2601A", sample: true },
-  { id: "kente-scarf", name: "Kente-Style Head Wrap", category: "fashion", price: 28,
-    desc: "Woven-look wrap in green, gold and orange.", color: "#E3A82B", sample: true },
-  { id: "tablecloth", name: "Wax Print Tablecloth", category: "home", price: 55,
-    desc: "Statement tablecloth for 6–8 guests.", color: "#1F4D3A", sample: true },
-  { id: "napkins", name: "Napkin Set of 6", category: "home", price: 30,
-    desc: "Matching cotton napkins in African prints.", color: "#2B6A50", sample: true },
-  { id: "basket", name: "Woven Storage Basket", category: "home", price: 42,
-    desc: "Handwoven by local artisans.", color: "#8F5B2E", sample: true },
+    desc: "Traditional soap for face and body.", sample: true },
+  { id: "body-oil", name: "Botanical Body Oil", category: "beauty", price: 24,
+    desc: "A rich blend of natural oils for skin and hair.", sample: true },
+  { id: "wax-dress", name: "Wax Print Dress", category: "fashion", price: 85,
+    desc: "Bold printed cotton, tailored in Grand-Bassam.", sample: true },
+  { id: "linen-shirt", name: "Men's Print Shirt", category: "fashion", price: 65,
+    desc: "Relaxed fit in African wax print.", sample: true },
+  { id: "head-wrap", name: "Silk Head Wrap", category: "fashion", price: 32,
+    desc: "Generous wrap, tied any way you like.", sample: true },
+  { id: "tablecloth", name: "Printed Tablecloth", category: "home", price: 58,
+    desc: "Statement tablecloth for six to eight guests.", sample: true },
+  { id: "napkins", name: "Napkin Set of Six", category: "home", price: 30,
+    desc: "Matching cotton napkins.", sample: true },
+  { id: "basket", name: "Woven Basket", category: "home", price: 45,
+    desc: "Handwoven by local artisans.", sample: true },
 ];
 
-const CATEGORY_LABELS = { beauty: "Beauty", fashion: "Fashion", home: "Home Décor" };
+const CATEGORY_LABELS = { beauty: "Natural Beauty", fashion: "Fashion", home: "Home" };

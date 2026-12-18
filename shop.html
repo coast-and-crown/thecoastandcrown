@@ -3,66 +3,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shop | Coast &amp; Crown</title>
-<meta name="description" content="Coast &amp; Crown brings natural beauty, fashion and home décor from the Ivory Coast to your door.">
-<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Shop | The Coast &amp; Crown</title>
+<meta name="description" content="The Coast &amp; Crown: natural beauty, fashion and home pieces from the Ivory Coast, shipped across the United States.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="stripe"></div>
+<div class="announce">Natural treasures from the Ivory Coast, shipped across the USA</div>
 <header>
   <div class="wrap nav">
-    <a class="brand" href="index.html">
-      <img src="assets/logo-mark.svg" alt="">
-      <div><div class="brand-name">Coast <span>&amp;</span> Crown</div><span class="brand-tag">Treasures from the Ivory Coast</span></div>
-    </a>
-    <nav class="nav-links">
-      <a href="shop.html">Shop All</a>
-      <a href="shop.html?c=beauty">Beauty</a>
+    <nav class="nav-links" id="menu" aria-label="Main">
+      <a href="shop.html?c=beauty">Natural Beauty</a>
       <a href="shop.html?c=fashion">Fashion</a>
-      <a href="shop.html?c=home">Home Décor</a>
+      <a href="shop.html?c=home">Home</a>
       <a href="index.html#story">Our Story</a>
     </nav>
-    <div style="display:flex;gap:8px;align-items:center">
-      <button class="cart-btn">Basket <b class="cart-count">0</b></button>
-      <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+    <a class="brand" href="index.html" aria-label="The Coast &amp; Crown, home"><img src="assets/logo.svg" alt="The Coast &amp; Crown"></a>
+    <div class="nav-right">
+      <button class="cart-btn" type="button">Basket (<span class="cart-count">0</span>)</button>
+      <button class="menu-toggle" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
   </div>
 </header>
 
-<div class="page-hero"><div class="wrap"><h1>The Collection</h1><p>Beauty, fashion and home décor from the Ivory Coast</p></div></div>
-<section>
-  <div class="wrap">
-    <div class="filters">
-      <button data-f="all">All</button><button data-f="beauty">Beauty</button><button data-f="fashion">Fashion</button><button data-f="home">Home Décor</button>
-    </div>
-    <div class="grid" id="grid"></div>
+<main>
+<div class="page-head wrap">
+  <span class="eyebrow">Shop</span>
+  <h1 id="shop-title">The Collection</h1>
+</div>
+<div class="wrap">
+  <div class="filters">
+    <button type="button" data-f="all">All</button><button type="button" data-f="beauty">Natural Beauty</button><button type="button" data-f="fashion">Fashion</button><button type="button" data-f="home">Home</button>
   </div>
-</section>
+  <div class="grid" id="grid"></div>
+</div>
+</main>
 
 <footer>
   <div class="wrap foot">
     <div>
-      <div class="brand-name" style="color:var(--cream)">Coast <span>&amp;</span> Crown</div>
-      <p style="margin-top:12px;max-width:340px;font-size:.92rem">Natural beauty, fashion and home décor, sourced in the Ivory Coast and shipped to the United States.</p>
+      <img src="assets/logo.svg" alt="The Coast &amp; Crown">
+      <p>Natural beauty, fashion and pieces for the home, chosen by hand in the Ivory Coast and shipped across the United States.</p>
     </div>
     <div><h4>Shop</h4><ul>
-      <li><a href="shop.html?c=beauty">Beauty</a></li><li><a href="shop.html?c=fashion">Fashion</a></li><li><a href="shop.html?c=home">Home Décor</a></li></ul></div>
+      <li><a href="shop.html?c=beauty">Natural Beauty</a></li>
+      <li><a href="shop.html?c=fashion">Fashion</a></li>
+      <li><a href="shop.html?c=home">Home</a></li>
+      <li><a href="shop.html">Shop All</a></li></ul></div>
     <div><h4>Contact</h4><ul>
-      <li><a href="mailto:coastncrown@gmail.com">coastncrown@gmail.com</a></li><li>Grand-Bassam, Côte d'Ivoire</li><li>Shipping across the USA</li></ul></div>
+      <li><a href="mailto:coastncrown@gmail.com">coastncrown@gmail.com</a></li>
+      <li>Grand-Bassam, Côte d'Ivoire</li>
+      <li>Shipping across the USA</li></ul></div>
   </div>
-  <p class="copy">&copy; <span id="year"></span> Coast &amp; Crown. All rights reserved.</p>
+  <p class="copy wrap">&copy; <span id="year"></span> The Coast &amp; Crown. All rights reserved.</p>
 </footer>
 <div class="overlay"></div>
 <aside class="drawer" aria-label="Basket">
-  <div class="drawer-head"><h3>Your Basket</h3><button aria-label="Close">&times;</button></div>
+  <div class="drawer-head"><h3>Your Basket</h3><button type="button" aria-label="Close basket">&times;</button></div>
   <div class="drawer-items"></div>
   <div class="drawer-foot">
     <div class="total"><span>Total</span><span class="total-amount">$0.00</span></div>
-    <button class="btn btn-gold checkout" style="width:100%">Checkout</button>
-    <p class="note checkout-note">Shipping calculated at checkout.</p>
+    <button class="btn btn-solid checkout" type="button" style="width:100%">Checkout</button>
+    <p class="note checkout-note">Shipping is calculated at checkout.</p>
   </div>
 </aside>
 <script src="js/products.js"></script>
