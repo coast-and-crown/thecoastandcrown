@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="announce">Natural treasures from the Ivory Coast, shipped across the USA</div>
+<div class="announce">Free US shipping on orders over $75</div>
 <header>
   <div class="wrap nav">
     <nav class="nav-links" id="menu" aria-label="Main">
@@ -117,9 +117,12 @@
   <div class="drawer-head"><h3>Your Basket</h3><button type="button" aria-label="Close basket">&times;</button></div>
   <div class="drawer-items"></div>
   <div class="drawer-foot">
+    <div class="sum"><span>Subtotal</span><span class="sub-amount">$0.00</span></div>
+    <div class="sum"><span>Shipping (USPS)</span><span class="ship-amount">—</span></div>
     <div class="total"><span>Total</span><span class="total-amount">$0.00</span></div>
+    <p class="ship-nudge" aria-live="polite"></p>
     <button class="btn btn-solid checkout" type="button" style="width:100%">Checkout</button>
-    <p class="note checkout-note">Shipping is calculated at checkout.</p>
+    <p class="note checkout-note">North Carolina sales tax is added at checkout for NC addresses.</p>
   </div>
 </aside>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>

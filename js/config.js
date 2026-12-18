@@ -3,6 +3,8 @@
 // The publishable (anon) key is meant to be public: the database's access
 // rules decide what it can do. NEVER put the secret / service_role key here.
 window.CC_CONFIG = {
+  shippingFlat: 7.95,        // US$ per order (USPS)
+  freeShippingOver: 75,      // free shipping when the basket reaches this amount
   supabaseUrl: "",   // e.g. "https://abcdefgh.supabase.co"
   supabaseKey: ""    // the publishable / anon key
 };

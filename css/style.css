@@ -127,7 +127,9 @@ section { padding: 110px 0; }
 .qty { display: flex; align-items: center; gap: 8px; }
 .qty button { background: none; border: 1px solid var(--line); width: 32px; height: 32px; cursor: pointer; }
 .drawer-foot { padding: 24px; border-top: 1px solid var(--line); }
-.total { display: flex; justify-content: space-between; font-weight: 500; margin-bottom: 16px; }
+.sum { display: flex; justify-content: space-between; color: var(--muted); font-size: .95rem; margin-bottom: 6px; }
+.total { display: flex; justify-content: space-between; font-weight: 500; margin: 10px 0 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.ship-nudge { font-size: .85rem; color: var(--accent); margin-bottom: 14px; min-height: 1.2em; }
 .drawer-foot .note { font-size: .85rem; color: var(--muted); margin-top: 12px; text-align: center; }
 .overlay { position: fixed; inset: 0; background: rgba(42,34,32,.35); z-index: 40; display: none; }
 .overlay.show { display: block; }
