@@ -1,8 +1,9 @@
 // Shared site behaviour: mobile menu, basket, shop grid, newsletter.
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
-  const money = n => "$" + n.toFixed(2);
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const money = n => "$" + Number(n).toFixed(2);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let items = [];   // products currently on sale
 
   function loadCart() {
     try { return JSON.parse(localStorage.getItem("cc_cart") || "{}"); } catch (e) { return {}; }
@@ -26,9 +27,17 @@
   $(".drawer-head button").addEventListener("click", closeCart);
   overlay.addEventListener("click", closeCart);
 
-  const product = id => PRODUCTS.find(p => p.id === id);
+  const product = id => items.find(p => String(p.id) === String(id));
+  const maxQty = p => (typeof p.stock === "number" ? p.stock : 99);
 
   function renderCart() {
+    // drop anything no longer on sale, and keep quantities within stock
+    Object.keys(cart).forEach(id => {
+      const p = product(id);
+      if (!items.length) return;
+      if (!p || maxQty(p) <= 0) delete cart[id];
+      else if (cart[id] > maxQty(p)) cart[id] = maxQty(p);
+    });
     const ids = Object.keys(cart).filter(id => product(id));
     const count = ids.reduce((s, id) => s + cart[id], 0);
     document.querySelectorAll(".cart-count").forEach(el => el.textContent = count);
@@ -36,17 +45,18 @@
     box.innerHTML = ids.length ? ids.map(id => {
       const p = product(id);
       return `<div class="line"><div><strong>${esc(p.name)}</strong><br>${money(p.price)}</div>
-        <div class="qty"><button data-dec="${p.id}" aria-label="Remove one">−</button>${cart[id]}<button data-inc="${p.id}" aria-label="Add one">+</button></div></div>`;
+        <div class="qty"><button data-dec="${esc(id)}" aria-label="Remove one">−</button>${cart[id]}<button data-inc="${esc(id)}" aria-label="Add one"${cart[id] >= maxQty(p) ? " disabled" : ""}>+</button></div></div>`;
     }).join("") : '<p style="color:var(--muted);padding:14px 0">Your basket is empty.</p>';
     $(".total-amount").textContent = money(ids.reduce((s, id) => s + product(id).price * cart[id], 0));
   }
 
   document.addEventListener("click", e => {
     const t = e.target.closest("[data-add],[data-inc],[data-dec]");
-    if (!t) return;
-    if (t.dataset.add) { cart[t.dataset.add] = (cart[t.dataset.add] || 0) + 1; saveCart(); openCart(); }
-    if (t.dataset.inc) { cart[t.dataset.inc]++; saveCart(); }
-    if (t.dataset.dec) { cart[t.dataset.dec]--; if (cart[t.dataset.dec] <= 0) delete cart[t.dataset.dec]; saveCart(); }
+    if (!t || t.disabled) return;
+    const id = t.dataset.add || t.dataset.inc || t.dataset.dec, p = product(id);
+    if (t.dataset.add && p) { cart[id] = Math.min((cart[id] || 0) + 1, maxQty(p)); saveCart(); openCart(); }
+    if (t.dataset.inc && p) { cart[id] = Math.min(cart[id] + 1, maxQty(p)); saveCart(); }
+    if (t.dataset.dec) { cart[id]--; if (cart[id] <= 0) delete cart[id]; saveCart(); }
   });
 
   $(".checkout").addEventListener("click", () => {
@@ -54,32 +64,33 @@
   });
 
   const grid = $("#grid");
-  if (grid) {
-    let current = new URLSearchParams(location.search).get("c") || "all";
-    function draw() {
-      const list = PRODUCTS.filter(p => current === "all" || p.category === current);
-      grid.innerHTML = list.map(p => `
-        <article class="card">
+  let current = new URLSearchParams(location.search).get("c") || "all";
+  function draw(state) {
+    if (!grid) return;
+    if (state === "loading") { grid.innerHTML = '<p class="empty">Loading the collection…</p>'; return; }
+    const list = items.filter(p => current === "all" || p.category === current);
+    grid.innerHTML = list.length ? list.map(p => {
+      const sold = typeof p.stock === "number" && p.stock <= 0;
+      return `<article class="card">
           <div class="card-img">
-            ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}">` : '<span class="ph">Photo coming soon</span>'}
-            ${p.sample ? '<span class="badge">Sample</span>' : ""}
+            ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : '<span class="ph">Photo coming soon</span>'}
+            ${sold ? '<span class="badge">Sold out</span>' : p.sample ? '<span class="badge">Sample</span>' : ""}
           </div>
           <div class="card-body">
-            <span class="card-cat">${CATEGORY_LABELS[p.category]}</span>
+            <span class="card-cat">${esc(CATEGORY_LABELS[p.category] || "")}</span>
             <h3>${esc(p.name)}</h3>
             <p>${esc(p.desc)}</p>
             <div class="card-foot"><span class="price">${money(p.price)}</span>
-              <button class="add" data-add="${p.id}">Add to basket</button></div>
+              <button class="add" data-add="${esc(p.id)}"${sold ? " disabled" : ""}>${sold ? "Sold out" : "Add to basket"}</button></div>
           </div>
-        </article>`).join("");
-      document.querySelectorAll(".filters button").forEach(b => b.classList.toggle("active", b.dataset.f === current));
-      const title = $("#shop-title");
-      if (title) title.textContent = current === "all" ? "The Collection" : CATEGORY_LABELS[current];
-    }
-    document.querySelectorAll(".filters button").forEach(b =>
-      b.addEventListener("click", () => { current = b.dataset.f; draw(); }));
-    draw();
+        </article>`;
+    }).join("") : '<p class="empty">New pieces are arriving soon.</p>';
+    document.querySelectorAll(".filters button").forEach(b => b.classList.toggle("active", b.dataset.f === current));
+    const title = $("#shop-title");
+    if (title) title.textContent = current === "all" ? "The Collection" : CATEGORY_LABELS[current];
   }
+  document.querySelectorAll(".filters button").forEach(b =>
+    b.addEventListener("click", () => { current = b.dataset.f; draw(); }));
 
   const form = $("#join-form");
   if (form) form.addEventListener("submit", e => {
@@ -89,5 +100,12 @@
   });
 
   const yr = $("#year"); if (yr) yr.textContent = new Date().getFullYear();
+
+  draw("loading");
+  window.ccDb.loadProducts().then(r => {
+    items = r.products;
+    draw();
+    renderCart();
+  });
   renderCart();
 })();
