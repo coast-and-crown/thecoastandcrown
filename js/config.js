@@ -5,6 +5,8 @@
 window.CC_CONFIG = {
   shippingFlat: 7.95,        // US$ per order (USPS)
   freeShippingOver: 75,      // free shipping when the basket reaches this amount
+  // PayPal Client ID (Live). Public by design; the Secret never goes here.
+  paypalClientId: "BAApOKkHKsxULov6GV3RGVNYaelybcDE-w0Sel6drMtV324VYcde1nJUgHF_eOggraqn9ylRL01Tqgckyk",
   supabaseUrl: "",   // e.g. "https://abcdefgh.supabase.co"
   supabaseKey: ""    // the publishable / anon key
 };
