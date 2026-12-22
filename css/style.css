@@ -255,3 +255,13 @@ a.cart-btn { display: inline-flex; align-items: center; }
 .more-link { margin: 18px 0 22px; }
 .more-link a { color: var(--sunset); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .summary .total span:last-child { color: var(--sunset); }
+
+/* "Let's chat" on WhatsApp. Sits under the basket (40, 50). */
+.chat { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 15; display: inline-flex; align-items: center; gap: 9px; min-height: 52px; padding: 0 22px 0 18px; border-radius: 99px; background: var(--accent); color: #fff; font: 500 1.05rem var(--sans); text-decoration: none; box-shadow: 0 0 0 3px #fff, 0 8px 22px rgba(54,37,27,.24); }
+.chat:hover { background: var(--brown); }
+.chat:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+.chat-still { position: static; display: flex; width: max-content; margin: 10px auto 40px; box-shadow: none; }
+@media (max-width: 600px) { .chat:not(.chat-still) { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); } }
+footer .copy { padding-bottom: 84px; }
+.copy p { max-width: 74ch; }
+.copy p + p { margin-top: 8px; }
