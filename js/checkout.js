@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const money = n => "$" + Number(n).toFixed(2);
   const db = window.ccDb, form = $("co-form");
-  let cart = {}, clientId = "", sdk = null, busy = false;
+  let cart = {}, clientId = "", test = false, sdk = null, busy = false;
   try { cart = JSON.parse(localStorage.getItem("cc_cart") || "{}"); } catch (e) {}
   const items = () => Object.entries(cart).map(([id, qty]) => ({ id, qty }));
   $("year").textContent = new Date().getFullYear();
@@ -22,7 +22,7 @@
       if (!cfg.open) return stop("Checkout opens very soon. Your basket will be waiting for you.");
       if (!cfg.clientId) return stop("PayPal isn't connected yet. See Orders in the back store.");
       if (prod.error || tax.error) throw new Error("We couldn't load your basket. Please reload the page.");
-      clientId = cfg.clientId;
+      clientId = cfg.clientId; test = cfg.test;
       $("co-test").classList.toggle("hidden", !cfg.test);
       // forget pieces that are no longer on sale
       const live = new Map(prod.products.filter(p => p.stock > 0).map(p => [p.id, p]));
@@ -68,7 +68,7 @@
   function loadSdk() {
     return sdk = sdk || new Promise((ok, no) => {
       const s = document.createElement("script");
-      s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=USD&intent=capture&components=buttons`;
+      s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=USD&intent=capture&components=buttons&locale=en_US${test ? "&buyer-country=US" : ""}`;   // always English; tests behave like a US customer
       s.onload = () => window.paypal ? ok() : no(); s.onerror = () => { sdk = null; s.remove(); no(); };
       document.head.append(s);
     });
