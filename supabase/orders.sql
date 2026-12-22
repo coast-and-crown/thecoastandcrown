@@ -15,8 +15,9 @@ create table if not exists public.shop_settings (
   -- live: open to everyone, real money.   closed: nobody can check out
   mode               text not null default 'sandbox' check (mode in ('sandbox', 'live', 'closed')),
   shipping_flat      numeric(10,2) not null default 7.95 check (shipping_flat >= 0),
-  free_shipping_over numeric(10,2) not null default 75 check (free_shipping_over >= 0)
+  free_shipping_over numeric(10,2) check (free_shipping_over >= 0)   -- empty: customers always pay shipping
 );
+alter table public.shop_settings alter column free_shipping_over drop not null, alter column free_shipping_over drop default;
 insert into public.shop_settings (id) values (true) on conflict do nothing;
 alter table public.shop_settings enable row level security;
 revoke all on public.shop_settings from anon, authenticated;

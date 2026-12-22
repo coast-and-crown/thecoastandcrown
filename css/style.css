@@ -89,9 +89,11 @@ section { padding: 120px 0; }
 .story h2 { color: var(--brown); margin-bottom: 24px; }
 .story p { color: #4A403B; margin-bottom: 16px; max-width: 34em; font-size: 1.08rem; }
 
-.values { border-top: 3px solid var(--gold); padding-top: 44px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px; }
-.value h3 { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; color: var(--sunset); margin-bottom: 6px; }
-.value p { color: var(--muted); }
+.values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px clamp(34px, 6vw, 90px); }
+.value { border-top: 3px solid var(--gold); padding-top: 20px; }
+.value h3 { font-family: var(--serif); font-weight: 400; font-size: 1.7rem; color: var(--sunset); margin-bottom: 8px; }
+.value p { color: #4A403B; font-size: 1.08rem; }
+.value a, .drawer-foot .note a, .checkout-grid small a { color: var(--sunset); text-decoration: underline; text-underline-offset: 3px; }
 
 .join { position: relative; isolation: isolate; margin: 0 16px; padding: 110px 0 120px; border-radius: 40px; overflow: hidden; background: #6B4A38; color: #FFF8EC; text-align: center; }
 .join > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
@@ -177,7 +179,7 @@ footer li a:hover { color: var(--brown); text-decoration: underline; text-underl
   .story { padding: 0 0 70px; }
   .story-inner { grid-template-columns: 1fr; }
   .story-art { max-width: 380px; }
-  .values { grid-template-columns: 1fr 1fr; }
+  .values { grid-template-columns: 1fr; gap: 34px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .foot { gap: 34px; }
   section { padding: 80px 0; }
@@ -192,11 +194,12 @@ footer li a:hover { color: var(--brown); text-decoration: underline; text-underl
 /* Checkout and policy pages */
 .hidden { display: none !important; }
 a.cart-btn { display: inline-flex; align-items: center; }
-.legal { max-width: 720px; padding-bottom: 100px; }
+.legal { padding-bottom: 100px; }
+.legal > * { max-width: 720px; }
 .legal h2 { font-family: var(--serif); font-weight: 400; font-size: 1.7rem; color: var(--brown); line-height: 1.2; margin: 34px 0 10px; }
 .legal p, .legal li { margin-bottom: 10px; }
 .legal ul, .legal ol { padding-left: 22px; }
-.legal a, .note a { border-bottom: 1px solid var(--brown); color: var(--brown); }
+.legal a, .summary .note a { color: var(--sunset); text-decoration: underline; text-underline-offset: 3px; }
 .legal .updated { color: var(--muted); font-size: .9rem; }
 .checkout-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 60px; align-items: start; padding-bottom: 100px; }
 .checkout-grid h2 { font-family: var(--serif); font-weight: 400; font-size: 1.7rem; color: var(--brown); margin-bottom: 18px; }
@@ -218,3 +221,5 @@ a.cart-btn { display: inline-flex; align-items: center; }
 .thanks .order-no { font-size: 2.2rem; color: var(--brown); line-height: 1.3; }
 .thanks #d-text { max-width: 520px; margin: 10px 0 28px; color: var(--muted); }
 @media (max-width: 900px) { .checkout-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; } .foot { grid-template-columns: 1fr; } }
+.abroad { margin: -8px 0 20px; color: var(--muted); }
+.abroad a { color: var(--sunset); text-decoration: underline; text-underline-offset: 3px; }

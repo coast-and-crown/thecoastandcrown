@@ -19,7 +19,7 @@ window.ccDb = (function () {
     const rates = s.data && s.data[0];
     return {
       live: true,
-      settings: rates ? { shippingFlat: Number(rates.shipping_flat), freeShippingOver: Number(rates.free_shipping_over) } : null,
+      settings: rates ? { shippingFlat: Number(rates.shipping_flat), freeShippingOver: rates.free_shipping_over === null ? null : Number(rates.free_shipping_over) } : null,
       products: data.map(p => ({
         id: p.id, name: p.name, category: p.category, price: Number(p.price),
         desc: p.description || "", image: p.image_url || "", stock: p.stock

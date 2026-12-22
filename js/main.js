@@ -47,13 +47,13 @@
       return `<div class="line"><div><strong>${esc(p.name)}</strong><br>${money(p.price)}</div>
         <div class="qty"><button data-dec="${esc(id)}" aria-label="Remove one">−</button>${cart[id]}<button data-inc="${esc(id)}" aria-label="Add one"${cart[id] >= maxQty(p) ? " disabled" : ""}>+</button></div></div>`;
     }).join("") : '<p style="color:var(--muted);padding:14px 0">Your basket is empty.</p>';
-    const cfg = window.CC_CONFIG || {}, flat = Number(cfg.shippingFlat ?? 7.95), freeAt = Number(cfg.freeShippingOver ?? 75);
+    const cfg = window.CC_CONFIG || {}, flat = Number(cfg.shippingFlat ?? 7.95), freeAt = cfg.freeShippingOver == null ? Infinity : Number(cfg.freeShippingOver);
     const sub = ids.reduce((s, id) => s + product(id).price * cart[id], 0);
     const ship = !ids.length || sub >= freeAt ? 0 : flat;
     $(".sub-amount").textContent = money(sub);
     $(".ship-amount").textContent = ids.length ? (ship ? money(ship) : "Free") : "—";
     $(".total-amount").textContent = money(sub + ship);
-    $(".ship-nudge").textContent = ids.length && sub < freeAt ? `Add ${money(freeAt - sub)} more for free US shipping.` : ids.length ? "You get free US shipping." : "";
+    $(".ship-nudge").textContent = !ids.length || freeAt === Infinity ? "" : sub < freeAt ? `Add ${money(freeAt - sub)} more for free US shipping.` : "You get free US shipping.";
   }
 
   document.addEventListener("click", e => {

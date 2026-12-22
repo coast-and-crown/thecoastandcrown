@@ -5,7 +5,7 @@
 window.CC_CONFIG = {
   // Shown only until the real rates load from the database (shop_settings table)
   shippingFlat: 7.95,
-  freeShippingOver: 75,
+  freeShippingOver: null,
   // The PayPal Client ID now lives in supabase/functions/checkout/index.ts
   supabaseUrl: "https://cvvnvrjclcekreeodxwo.supabase.co",
   supabaseKey: "sb_publishable_dP18Trq0TMAudT_zAxxE1g_GTMdFdjs"
