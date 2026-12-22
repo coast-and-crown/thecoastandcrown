@@ -15,6 +15,7 @@
   body { background: #fff; }
   .sale { position: fixed; z-index: 90; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(440px, calc(100% - 28px)); background: var(--accent); color: var(--ivory); border: 0; border-radius: 24px; padding: 18px 24px; text-align: left; font: 1rem/1.4 var(--sans); box-shadow: 0 20px 50px rgba(54,37,27,.35); cursor: pointer; }
   .sale b { display: block; font: 400 1.6rem/1.15 var(--serif); color: var(--gold); }
+  .linkish { background: none; border: 0; min-height: 44px; padding: 0; color: var(--sunset); font: 1rem var(--sans); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
   .alerts-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
   main > section { padding: 0; }
   .admin-top { background: #fff; border-bottom: 1px solid var(--line); }
@@ -104,8 +105,23 @@
     <form id="login-form">
       <div class="field"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username" required></div>
       <div class="field"><label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
+      <label class="check"><input type="checkbox" data-see="l-pass"> Show password</label>
       <button class="btn btn-solid" type="submit" style="width:100%">Sign in</button>
       <p class="msg" id="login-msg" aria-live="polite"></p>
+      <button class="linkish" type="button" id="l-forgot">Forgot your password?</button>
+    </form>
+  </section>
+
+  <!-- Opened from the link in the reset email -->
+  <section id="v-reset" class="panel hidden" style="max-width:460px;margin-inline:auto">
+    <h1>New password</h1>
+    <p class="muted" style="margin-bottom:22px">Choose at least 10 characters. Save it when your phone offers to.</p>
+    <form id="reset-form">
+      <input type="email" id="r-email" autocomplete="username" hidden>
+      <div class="field"><label for="r-pass">New password</label><input id="r-pass" type="password" autocomplete="new-password" minlength="10" required></div>
+      <label class="check"><input type="checkbox" data-see="r-pass"> Show password</label>
+      <button class="btn btn-solid" type="submit" id="r-save" style="width:100%">Save new password</button>
+      <p class="msg" id="reset-msg" aria-live="polite"></p>
     </form>
   </section>
 
@@ -202,6 +218,7 @@
   </section>
 </main>
 
+<script>window.ccLink = location.hash;   // the sign-in library clears this, so remember it first</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="js/config.js?v=15"></script>
 <script src="js/products.js?v=15"></script>
@@ -215,7 +232,7 @@
   const db = window.ccDb.client;
   let rows = [], editing = null, pendingDelete = null;
 
-  const show = v => ["v-setup", "v-login", "v-dash"].forEach(x => $(x).classList.toggle("hidden", x !== v));
+  const show = v => ["v-setup", "v-login", "v-reset", "v-dash"].forEach(x => $(x).classList.toggle("hidden", x !== v));
   const say = (el, text, kind) => { $(el).textContent = text; $(el).className = "msg" + (kind ? " " + kind : ""); };
 
   async function loadShipping() {
@@ -233,8 +250,28 @@
   async function start() {
     if (!db) return show("v-setup");
     const { data } = await db.auth.getSession();
+    if (/type=recovery/.test(window.ccLink) && data.session) { $("r-email").value = data.session.user.email; return show("v-reset"); }
+    if (/error_code=/.test(window.ccLink)) { history.replaceState(null, "", location.pathname); show("v-login"); return say("login-msg", 'That link has expired or was already used. Tap "Forgot your password?" for a new one.', "err"); }
     data.session ? enter(data.session) : show("v-login");
   }
+  document.querySelectorAll("[data-see]").forEach(c => c.addEventListener("change", () => $(c.dataset.see).type = c.checked ? "text" : "password"));
+  $("l-forgot").addEventListener("click", async () => {
+    const email = $("l-email").value.trim();
+    if (!email || !$("l-email").checkValidity()) { $("l-email").focus(); return say("login-msg", "Type your email above first, then tap this again.", "err"); }
+    const b = $("l-forgot"); b.disabled = true; say("login-msg", "Sending…");
+    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    b.disabled = false;
+    if (error) { console.error(error.code, error.message); return say("login-msg", error.status === 429 ? "An email was sent very recently. Check your inbox and spam, or try again in an hour." : "The reset email couldn't be sent. Please try again later.", "err"); }
+    say("login-msg", "Check your email, and spam too. Open the newest message and tap the reset link.", "ok");
+  });
+  $("reset-form").addEventListener("submit", async e => {
+    e.preventDefault(); $("r-save").disabled = true; say("reset-msg", "Saving…");
+    const { error } = await db.auth.updateUser({ password: $("r-pass").value });
+    $("r-save").disabled = false;
+    if (error) return say("reset-msg", error.code === "same_password" ? "That is already your password. You can use it to sign in." : error.code === "weak_password" ? "That password is too easy to guess. Please choose a longer one." : "That didn't save. Please ask for a new reset link.", "err");
+    $("r-pass").value = ""; window.ccLink = ""; history.replaceState(null, "", location.pathname);
+    const { data } = await db.auth.getSession(); enter(data.session);
+  });
 
   async function enter(session) {
     const { data: isAdmin, error } = await db.rpc("is_shop_admin");
@@ -254,7 +291,7 @@
     e.preventDefault();
     say("login-msg", "Signing in…");
     const { data, error } = await db.auth.signInWithPassword({ email: $("l-email").value.trim(), password: $("l-pass").value });
-    if (error) return say("login-msg", "Email or password is not right. Please try again.", "err");
+    if (error) return say("login-msg", error.status === 400 ? 'Email or password is not right. Try again, or tap "Forgot your password?".' : "We couldn't sign you in just now. Please try again in a moment.", "err");
     $("l-pass").value = "";
     say("login-msg", "");
     enter(data.session);
