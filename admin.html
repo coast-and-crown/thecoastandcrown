@@ -6,9 +6,16 @@
 <title>Back Store | The Coast &amp; Crown</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="admin.webmanifest">
+<link rel="apple-touch-icon" href="assets/app-180.png">
+<meta name="apple-mobile-web-app-title" content="Back Store">
+<meta name="theme-color" content="#1F3D32">
 <link rel="stylesheet" href="css/style.css?v=15">
 <style>
   body { background: #fff; }
+  .sale { position: fixed; z-index: 90; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(440px, calc(100% - 28px)); background: var(--accent); color: var(--ivory); border: 0; border-radius: 24px; padding: 18px 24px; text-align: left; font: 1rem/1.4 var(--sans); box-shadow: 0 20px 50px rgba(54,37,27,.35); cursor: pointer; }
+  .sale b { display: block; font: 400 1.6rem/1.15 var(--serif); color: var(--gold); }
+  .alerts-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
   main > section { padding: 0; }
   .admin-top { background: #fff; border-bottom: 1px solid var(--line); }
   .admin-top .wrap { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; gap: 12px; flex-wrap: wrap; }
@@ -102,6 +109,8 @@
     </form>
   </section>
 
+  <button type="button" class="sale hidden" id="sale" aria-live="assertive"></button>
+
   <!-- Dashboard -->
   <section id="v-dash" class="hidden">
     <div class="tabs"><button type="button" id="tab-orders" aria-pressed="false">Orders <span id="n-ship"></span></button><button type="button" id="tab-products" aria-pressed="true">Products</button><button type="button" id="tab-list" aria-pressed="false">Email list</button></div>
@@ -114,7 +123,16 @@
       <div id="sublist"></div>
     </div></div>
 
-    <div id="p-orders" class="hidden"><div class="panel">
+    <div id="p-orders" class="hidden">
+    <div class="panel" id="alerts">
+      <h2 style="margin-bottom:6px">Sale alerts</h2>
+      <p class="muted" id="al-text">Get an alert on this phone or computer for every paid order.</p>
+      <div class="alerts-row"><button class="btn btn-solid small" style="min-height:46px" type="button" id="al-phone">Turn on phone alerts</button>
+        <button class="btn btn-ghost small hidden" style="min-height:46px" type="button" id="al-test">Send me a test</button>
+        <button class="btn btn-ghost small" style="min-height:46px" type="button" id="al-sound" aria-pressed="false">Turn on cha-ching sound</button></div>
+      <p class="msg" id="al-msg" aria-live="polite"></p>
+    </div>
+    <div class="panel">
       <div class="bar">
         <div><h1>Orders</h1><p class="muted">Post the parcel, add the USPS tracking number, then email it to the customer.</p></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="sr-only" for="o-filter">Show</label>
@@ -228,7 +246,8 @@
     $("who").textContent = session.user.email;
     $("signout").classList.remove("hidden");
     show("v-dash");
-    load(); loadShipping(); loadOrders(); checkPaypal();
+    load(); loadShipping(); loadOrders(); checkPaypal(); startAlerts();
+    if (location.hash === "#orders") $("tab-orders").click();
   }
 
   $("login-form").addEventListener("submit", async e => {
@@ -469,6 +488,88 @@
     clearTimeout(sure); sure = null; b.textContent = "Delete test orders"; b.classList.remove("sure");
     const { data, error } = await db.rpc("admin_clear_test_orders");
     say("o-msg", error ? "Test orders couldn't be deleted." : `${data} test order(s) deleted and their stock put back.`, error ? "err" : "ok"); loadOrders();
+  });
+
+  // ---------- Sale alerts ----------
+  let ear = null, heard = null, watching = null, soundOn = false;
+  try { soundOn = localStorage.getItem("cc_sound") === "1"; } catch (e) {}
+  function ching() {   // a cash register, made from scratch: drawer click, then the bell
+    if (!ear || ear.state !== "running") return;
+    const t = ear.currentTime + .02, out = ear.createGain(); out.gain.value = .5; out.connect(ear.destination);
+    const hit = (at, len, vol) => { const n = ear.createBuffer(1, ear.sampleRate * len, ear.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
+      const s = ear.createBufferSource(), f = ear.createBiquadFilter(), g = ear.createGain(); s.buffer = n; f.type = "highpass"; f.frequency.value = 2600; g.gain.value = vol; s.connect(f).connect(g).connect(out); s.start(at); };
+    hit(t, .07, .7); hit(t + .1, .12, .9);
+    for (const at of [t + .17, t + .3]) for (const [hz, vol, len] of [[2093, .3, 1.1], [3136, .22, .9], [4186, .14, .7], [5588, .08, .4]]) {
+      const o = ear.createOscillator(), g = ear.createGain(); o.type = "triangle"; o.frequency.value = hz; g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.0008, at + len); o.connect(g).connect(out); o.start(at); o.stop(at + len); }
+  }
+  function wake() { if (!soundOn) return; ear = ear || new (window.AudioContext || window.webkitAudioContext)(); if (ear.state !== "running") return ear.resume(); }
+  const drawSound = () => { $("al-sound").textContent = soundOn ? "Cha-ching sound is on" : "Turn on cha-ching sound"; $("al-sound").setAttribute("aria-pressed", soundOn); };
+  document.addEventListener("click", wake);   // browsers only allow sound after a tap
+  $("al-sound").addEventListener("click", async () => {
+    soundOn = !soundOn; try { localStorage.setItem("cc_sound", soundOn ? "1" : "0"); } catch (e) {}
+    drawSound(); if (soundOn) { await wake(); ching(); }
+    say("al-msg", soundOn ? "You'll hear this for each new order while this page is open." : "The sound is off.", "ok");
+  });
+  const sold = o => ["paid", "review"].includes(o.status);
+  async function listen() {
+    const { data, error } = await db.from("orders").select("id,order_number,total,status,env").order("created_at", { ascending: false }).limit(50);
+    if (error) return;
+    const now = data.filter(sold), fresh = heard ? now.filter(o => !heard.has(o.id)) : [];
+    heard = new Set([...(heard || []), ...now.map(o => o.id)]);
+    if (!fresh.length) return;
+    $("sale").innerHTML = `<b>${fresh.length > 1 ? `${fresh.length} new orders!` : `New order! ${money(fresh[0].total)}`}</b>${fresh.map(o => `CC-${o.order_number}${o.env === "sandbox" ? " (test)" : ""}`).join(", ")}. Tap to see it.`;
+    $("sale").classList.remove("hidden"); ching();
+    if (![...document.querySelectorAll("#olist input")].some(i => i.value)) loadOrders();   // don't wipe a half-typed tracking number
+  }
+  const seeOrders = () => { $("sale").classList.add("hidden"); $("tab-orders").click(); $("o-filter").value = "ship"; loadOrders(); };
+  $("sale").addEventListener("click", seeOrders);
+
+  const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const device = async () => canPush ? (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription() : null;
+  async function askAlerts(body) {
+    const { data } = await db.auth.getSession();
+    const r = await fetch(window.CC_CONFIG.supabaseUrl + "/functions/v1/alerts", { method: "POST", headers: { "Content-Type": "application/json", apikey: window.CC_CONFIG.supabaseKey, Authorization: "Bearer " + data.session.access_token }, body: JSON.stringify(body) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error); return d;
+  }
+  async function saveDevice(sub) {
+    const j = sub.toJSON(), { error } = await db.rpc("admin_alerts_on", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+    if (error) throw new Error("save");
+  }
+  async function drawAlerts() {
+    drawSound();
+    const on = canPush && Notification.permission === "granted" && await device();
+    $("al-phone").textContent = on ? "Turn off phone alerts" : "Turn on phone alerts"; $("al-test").classList.toggle("hidden", !on);
+    $("al-phone").classList.toggle("hidden", !canPush);
+    $("al-text").textContent = on ? "Alerts are on for this device. You'll get one for every paid order, even when this page is closed."
+      : canPush ? "Get an alert on this phone or computer for every paid order, even when this page is closed."
+      : apple ? "For alerts on your iPhone: in Safari, tap Share, then Add to Home Screen. Open Back Store from your Home Screen, sign in, and come back here."
+      : "This browser can't show alerts. Try Chrome or Safari.";
+    return on;
+  }
+  async function startAlerts() {
+    if (canPush) { try { await navigator.serviceWorker.register("sw.js"); navigator.serviceWorker.onmessage = e => e.data === "orders" ? seeOrders() : listen(); } catch (e) { console.error(e); } }
+    const on = await drawAlerts(); if (on) saveDevice(on).catch(() => {});
+    if (!watching) { await listen(); watching = setInterval(listen, 20000); document.addEventListener("visibilitychange", () => { if (!document.hidden) listen(); }); }
+  }
+  $("al-phone").addEventListener("click", async () => {
+    const b = $("al-phone"); b.disabled = true; say("al-msg", "One moment…");
+    try {
+      const old = await device();
+      if (old && Notification.permission === "granted") { await db.rpc("admin_alerts_off", { p_endpoint: old.endpoint }); await old.unsubscribe(); say("al-msg", "Phone alerts are off for this device.", "ok"); }
+      else if (await Notification.requestPermission() !== "granted") say("al-msg", "Alerts are blocked. Allow notifications for Back Store in your phone's Settings, then try again.", "err");
+      else {
+        const reg = await navigator.serviceWorker.ready, { key } = await askAlerts({ action: "key" });
+        const raw = Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+        await saveDevice(await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw }));
+        say("al-msg", 'Alerts are on. Press "Send me a test" to try it.', "ok");
+      }
+    } catch (e) { console.error(e); say("al-msg", "That didn't work. Please try again in a moment.", "err"); }
+    b.disabled = false; drawAlerts();
+  });
+  $("al-test").addEventListener("click", async () => {
+    try { const r = await askAlerts({ action: "test", endpoint: (await device()).endpoint }); say("al-msg", r.sent ? "Sent. It should appear in a few seconds." : "The alert didn't go through. Turn alerts off and on again.", r.sent ? "ok" : "err"); }
+    catch (e) { say("al-msg", "That didn't work. Please try again in a moment.", "err"); }
   });
 
   // ---------- Email list ----------
