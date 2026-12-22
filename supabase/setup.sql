@@ -6,7 +6,7 @@
 create table if not exists public.products (
   id          uuid primary key default gen_random_uuid(),
   name        text not null check (char_length(name) between 1 and 120),
-  category    text not null check (category in ('beauty', 'fashion', 'home')),
+  category    text not null check (category in ('beauty', 'hair', 'fashion', 'home')),
   price       numeric(10,2) not null check (price >= 0),
   description text not null default '' check (char_length(description) <= 1000),
   image_url   text,
@@ -16,6 +16,9 @@ create table if not exists public.products (
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
+
+alter table public.products drop constraint if exists products_category_check;
+alter table public.products add constraint products_category_check check (category in ('beauty', 'hair', 'fashion', 'home'));
 
 create or replace function public.touch_updated_at() returns trigger
 language plpgsql set search_path = '' as $$

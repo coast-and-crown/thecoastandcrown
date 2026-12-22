@@ -6,7 +6,7 @@
 <title>Back Store | The Coast &amp; Crown</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=11">
 <style>
   body { background: #fff; }
   main > section { padding: 0; }
@@ -146,7 +146,7 @@
         <div class="field"><label for="f-name">Product name</label><input id="f-name" maxlength="120" required></div>
         <div class="row2">
           <div class="field"><label for="f-cat">Category</label>
-            <select id="f-cat" required><option value="beauty">Natural Beauty</option><option value="fashion">Fashion</option><option value="home">Home</option></select></div>
+            <select id="f-cat" required><option value="beauty">Natural Beauty</option><option value="hair">Hair Care</option><option value="fashion">Fashion</option><option value="home">Home</option></select></div>
           <div class="field"><label for="f-price">Price (US$)</label><input id="f-price" type="number" min="0" step="0.01" inputmode="decimal" required></div>
           <div class="field"><label for="f-stock">In stock</label><input id="f-stock" type="number" min="0" step="1" inputmode="numeric" required></div>
         </div>
@@ -166,7 +166,7 @@
       <div class="bar">
         <h2 style="margin:0">All products</h2>
         <label class="sr-only" for="filter">Show</label>
-        <select id="filter"><option value="all">All categories</option><option value="beauty">Natural Beauty</option><option value="fashion">Fashion</option><option value="home">Home</option><option value="low">Running low or sold out</option><option value="hidden">Hidden from shop</option></select>
+        <select id="filter"><option value="all">All categories</option><option value="beauty">Natural Beauty</option><option value="hair">Hair Care</option><option value="fashion">Fashion</option><option value="home">Home</option><option value="low">Running low or sold out</option><option value="hidden">Hidden from shop</option></select>
       </div>
       <div class="plist" id="plist"></div>
       <p class="msg" id="list-msg" aria-live="polite"></p>
@@ -176,15 +176,15 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=7"></script>
-<script src="js/products.js?v=7"></script>
-<script src="js/data.js?v=7"></script>
+<script src="js/config.js?v=10"></script>
+<script src="js/products.js?v=10"></script>
+<script src="js/data.js?v=10"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = n => "$" + Number(n).toFixed(2);
-  const LABEL = { beauty: "Natural Beauty", fashion: "Fashion", home: "Home" };
+  const LABEL = { beauty: "Natural Beauty", hair: "Hair Care", fashion: "Fashion", home: "Home" };
   const db = window.ccDb.client;
   let rows = [], editing = null, pendingDelete = null;
 
