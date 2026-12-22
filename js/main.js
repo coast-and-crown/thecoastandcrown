@@ -66,7 +66,8 @@
   });
 
   $(".checkout").addEventListener("click", () => {
-    $(".checkout-note").textContent = "Secure PayPal checkout is coming soon.";
+    if (Object.keys(cart).some(id => product(id))) location.href = "checkout.html";
+    else $(".checkout-note").textContent = "Your basket is empty.";
   });
 
   const grid = $("#grid");
@@ -110,6 +111,7 @@
   draw("loading");
   window.ccDb.loadProducts().then(r => {
     items = r.products;
+    if (r.settings) Object.assign(window.CC_CONFIG, r.settings);   // shipping rates from the database
     draw();
     renderCart();
   });

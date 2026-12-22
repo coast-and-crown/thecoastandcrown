@@ -51,12 +51,27 @@
   .danger { border-color: #A3261B; color: #A3261B; background: #fff; }
   .danger.sure { background: #A3261B; color: #fff; }
   .preview { width: 120px; height: 150px; object-fit: cover; border: 1px solid var(--line); margin-top: 8px; }
+  .tabs { display: flex; gap: 8px; margin-top: 28px; }
+  .tabs button { flex: 0 1 auto; background: #fff; border: 1px solid var(--line); padding: 0 22px; min-height: 46px; font: 500 .76rem var(--sans); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; color: var(--ink); }
+  .tabs button[aria-pressed="true"] { background: var(--brown); border-color: var(--brown); color: #fff; }
+  .notice { border: 1px solid #B07A1E; background: #FFF4D6; color: #6B470C; padding: 12px 16px; margin-bottom: 16px; font-size: .95rem; }
+  .notice.good { border-color: var(--accent); background: #EEF4F1; color: var(--accent); }
+  .order { border-top: 1px solid var(--line); padding: 20px 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.2fr); gap: 24px; }
+  .order h3 { font-weight: 500; font-size: 1.2rem; line-height: 1.2; color: var(--brown); }
+  .order p { overflow-wrap: anywhere; }
+  .order .tag { margin-right: 4px; } .tag.done { border-color: var(--accent); color: var(--accent); }
+  .order address { font-style: normal; }
+  .order ul { list-style: none; margin-bottom: 6px; }
+  .shipform { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .shipform input { font: 16px var(--sans); padding: 8px 12px; border: 1px solid var(--line); min-height: 44px; flex: 1 1 210px; min-width: 0; }
+  .order .acts { justify-content: flex-start; margin-top: 10px; }
   .hidden { display: none !important; }
   @media (max-width: 760px) {
     .row2, .stats { grid-template-columns: 1fr; }
     .prow { grid-template-columns: 64px minmax(0, 1fr); }
     .prow .stock, .prow .acts { grid-column: 1 / -1; justify-content: flex-start; }
     .panel { padding: 20px; }
+    .order { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   }
 </style>
 </head>
@@ -87,6 +102,22 @@
 
   <!-- Dashboard -->
   <section id="v-dash" class="hidden">
+    <div class="tabs"><button type="button" id="tab-orders" aria-pressed="false">Orders <span id="n-ship"></span></button><button type="button" id="tab-products" aria-pressed="true">Products</button></div>
+
+    <div id="p-orders" class="hidden"><div class="panel">
+      <div class="bar">
+        <div><h1>Orders</h1><p class="muted">Post the parcel, add the USPS tracking number, then email it to the customer.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="sr-only" for="o-filter">Show</label>
+          <select id="o-filter"><option value="ship">To ship</option><option value="shipped">Shipped</option><option value="check">Needs checking</option><option value="all">All paid orders</option><option value="open">Unfinished checkouts</option></select>
+          <button class="btn btn-ghost small" type="button" id="o-reload" style="min-height:44px">Refresh</button></div>
+      </div>
+      <div class="notice" id="o-conn">Checking the PayPal connection…</div>
+      <p class="msg" id="o-msg" aria-live="polite"></p>
+      <div id="olist"></div>
+      <button class="btn small danger hidden" type="button" id="o-clear" style="margin-top:18px">Delete test orders</button>
+    </div></div>
+
+    <div id="p-products">
     <div class="panel">
       <div class="bar">
         <div><h1>Your products</h1><p class="muted">Changes appear on the shop straight away.</p></div>
@@ -130,6 +161,7 @@
       <div class="plist" id="plist"></div>
       <p class="msg" id="list-msg" aria-live="polite"></p>
     </div>
+    </div>
   </section>
 </main>
 
@@ -165,7 +197,7 @@
     $("who").textContent = session.user.email;
     $("signout").classList.remove("hidden");
     show("v-dash");
-    load();
+    load(); loadOrders(); checkPaypal();
   }
 
   $("login-form").addEventListener("submit", async e => {
@@ -306,6 +338,105 @@
       say("list-msg", `"${r.name}" deleted.`, "ok");
       load();
     }
+  });
+
+  // ---------- Orders ----------
+  let orders = [], sure = null;
+  const tab = t => {
+    for (const x of ["orders", "products"]) { $("p-" + x).classList.toggle("hidden", x !== t); $("tab-" + x).setAttribute("aria-pressed", x === t); }
+    t === "products" ? load() : loadOrders();   // stock changes when orders come in
+  };
+  $("tab-orders").addEventListener("click", () => tab("orders"));
+  $("tab-products").addEventListener("click", () => tab("products"));
+  $("o-filter").addEventListener("change", drawOrders);
+  $("o-reload").addEventListener("click", () => { say("o-msg", ""); loadOrders(); checkPaypal(); });
+
+  async function checkPaypal() {
+    const el = $("o-conn"), set = (t, good) => { el.textContent = t; el.classList.toggle("good", !!good); };
+    try {
+      const s = await window.ccDb.checkout({ action: "status" });
+      if (s.mode === "closed") return set("Checkout is closed. Customers can't order.");
+      const w = s.mode === "live" ? "LIVE" : "SANDBOX";
+      if (!s.clientId || !s.secret) return set(`PayPal ${w}: the ${s.clientId ? "secret isn't" : "Client ID and secret aren't"} saved in Supabase yet, so checkout can't take payments.`);
+      if (!s.connected) return set(`PayPal ${w} refused the Client ID and secret. They must come from the same app, both ${s.mode === "live" ? "Live" : "Sandbox"}.`);
+      if (!s.webhook) return set(`PayPal ${w} is connected, but automatic updates (refunds, delayed payments) aren't set up. Press Refresh to try again.`);
+      set(s.mode === "live" ? "PayPal is connected. The shop is taking real payments." : "TEST MODE: PayPal Sandbox is connected. Only you can check out, while signed in here. No real money moves.", s.mode === "live");
+    } catch (e) { set("Couldn't check PayPal: " + e.message); }
+  }
+
+  async function loadOrders() {
+    const { data, error } = await db.from("orders").select("*").order("created_at", { ascending: false }).limit(500);
+    if (error) return say("o-msg", "Couldn't load orders. Please reload the page.", "err");
+    orders = data; drawOrders();
+  }
+
+  const toShip = o => o.status === "paid" && o.refund !== "full";
+  const stuck = o => o.status === "review" || o.status === "pending" || o.status === "capturing";
+  const NAME = { created: "Not paid", capturing: "Payment unclear", pending: "PayPal reviewing", paid: "To ship", shipped: "Shipped", failed: "Payment failed", review: "Check this order" };
+  const track = o => "https://tools.usps.com/go/TrackConfirmAction?tLabels=" + encodeURIComponent(o.tracking_number);
+  const when = d => new Date(d).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+  function mail(o) {
+    const body = `Hello ${o.customer_name},\n\nYour order CC-${o.order_number} is on its way with USPS.\n\nTracking number: ${o.tracking_number}\n${track(o)}\n\nThank you for shopping with us.\n\nThe Coast & Crown`;
+    return `mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(`Your order CC-${o.order_number} has shipped`)}&body=${encodeURIComponent(body)}`;
+  }
+  function drawOrders() {
+    const f = $("o-filter").value, n = orders.filter(toShip).length;
+    $("n-ship").textContent = n ? `(${n})` : "";
+    $("o-clear").classList.toggle("hidden", !orders.some(o => o.env === "sandbox"));
+    const list = orders.filter(o => f === "ship" ? toShip(o) : f === "shipped" ? o.status === "shipped" : f === "check" ? stuck(o)
+      : f === "open" ? ["created", "failed"].includes(o.status) : !["created", "failed"].includes(o.status));
+    const waiting = orders.filter(stuck).length;
+    if (f === "ship" && waiting && !$("o-msg").textContent) say("o-msg", `${waiting} order${waiting > 1 ? "s" : ""} under "Needs checking".`, "err");
+    $("olist").innerHTML = list.length ? list.map(o => `
+      <div class="order">
+        <div><h3>CC-${o.order_number}</h3>
+          <p class="muted">${esc(when(o.paid_at || o.created_at))}</p>
+          ${o.env === "sandbox" ? '<span class="tag low">Test</span>' : ""}<span class="tag ${o.status === "shipped" ? "done" : stuck(o) || o.status === "failed" ? "out" : ""}">${NAME[o.status]}</span>
+          ${o.refund !== "none" ? `<span class="tag out">${o.refund === "full" ? "Refunded" : "Part refunded"}</span>` : ""}
+          ${o.note ? `<p class="msg err">${esc(o.note)}</p>` : ""}</div>
+        <div><address><b>${esc(o.customer_name)}</b><br>${esc(o.address1)}<br>${o.address2 ? esc(o.address2) + "<br>" : ""}${esc(o.city)}, ${esc(o.state)} ${esc(o.zip)}</address>
+          <p class="muted"><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></p></div>
+        <div><ul>${o.items.map(i => `<li>${i.qty} × ${esc(i.name)} <span class="muted">${money(i.price * i.qty)}</span></li>`).join("")}</ul>
+          <p class="muted">Shipping ${money(o.shipping)}${Number(o.tax) ? ` · Tax ${money(o.tax)} (${esc(o.county)})` : ""}</p><p><b>Total ${money(o.total)}</b></p>
+          ${(o.status === "paid" || o.status === "review") && o.refund !== "full" ? `<form class="shipform" data-ship="${o.id}"><input name="t" aria-label="USPS tracking number for CC-${o.order_number}" placeholder="USPS tracking number" autocomplete="off" required><button class="btn btn-solid small" style="min-height:44px">Mark as shipped</button></form>` : ""}
+          ${o.status === "shipped" ? `<p>USPS <a href="${esc(track(o))}" target="_blank" rel="noopener" style="border-bottom:1px solid">${esc(o.tracking_number)}</a></p>
+            <div class="acts"><a class="btn btn-solid small" href="${esc(mail(o))}">Email tracking</a><button class="btn btn-ghost small" type="button" data-undo="${o.id}">Undo</button></div>` : ""}
+          ${["capturing", "pending"].includes(o.status) ? `<div class="acts"><button class="btn btn-ghost small" type="button" data-check="${o.id}">Check with PayPal</button></div>` : ""}
+        </div>
+      </div>`).join("") : `<p class="muted" style="padding:14px 0">${f === "ship" ? "Nothing to ship right now." : "No orders here."}</p>`;
+  }
+
+  $("olist").addEventListener("submit", async e => {
+    e.preventDefault();
+    const id = e.target.dataset.ship, btn = e.target.querySelector("button"); btn.disabled = true;
+    const { error } = await db.rpc("admin_ship_order", { p_order: id, p_tracking: e.target.t.value });
+    btn.disabled = false;
+    if (error) return say("o-msg", error.code === "P0001" ? error.message : "That couldn't be saved. Please try again.", "err");
+    const o = orders.find(x => x.id === id);
+    $("o-filter").value = "shipped";
+    say("o-msg", `CC-${o.order_number} is marked as shipped. Now press "Email tracking" to tell the customer.`, "ok");
+    loadOrders();
+  });
+  $("olist").addEventListener("click", async e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.undo) {
+      const { error } = await db.rpc("admin_unship_order", { p_order: t.dataset.undo });
+      say("o-msg", error ? "That couldn't be undone. Please try again." : "Moved back to \"To ship\".", error ? "err" : "ok"); loadOrders();
+    }
+    if (t.dataset.check) {
+      t.disabled = true;
+      try { const r = await window.ccDb.checkout({ action: "recheck", id: t.dataset.check }); say("o-msg", `PayPal says: ${NAME[r.status] || r.status}.`, "ok"); }
+      catch (err) { say("o-msg", err.message, "err"); }
+      loadOrders();
+    }
+  });
+  $("o-clear").addEventListener("click", async () => {
+    const b = $("o-clear");
+    if (!sure) { b.textContent = "Click again to delete all test orders"; b.classList.add("sure");
+      sure = setTimeout(() => { sure = null; b.textContent = "Delete test orders"; b.classList.remove("sure"); }, 4000); return; }
+    clearTimeout(sure); sure = null; b.textContent = "Delete test orders"; b.classList.remove("sure");
+    const { data, error } = await db.rpc("admin_clear_test_orders");
+    say("o-msg", error ? "Test orders couldn't be deleted." : `${data} test order(s) deleted and their stock put back.`, error ? "err" : "ok"); loadOrders();
   });
 
   start();
