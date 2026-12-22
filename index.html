@@ -7,8 +7,8 @@
 <meta name="claude:search" content="An online shop website for a brand selling natural beauty products, fashion and home pieces from the Ivory Coast to customers in the United States. Visitors browse three collections, read the brand story and add items to a basket. Elegant serif lettering on white with cacao brown and forest green accents, like a boutique e-commerce storefront.">
 <meta name="description" content="The Coast &amp; Crown: natural beauty, fashion and home pieces from the Ivory Coast, shipped across the United States.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css">
+<link rel="preload" href="fonts/fraunces-latin-soft-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 <div class="announce">Free US shipping on orders of $75 or more</div>
@@ -30,40 +30,38 @@
 
 <main>
 <div class="hero">
+  <picture>
+    <source media="(max-width: 960px)" srcset="images/bassam-sunset-tall.jpg">
+    <img src="images/bassam-sunset-wide.jpg" alt="Sunset over the ocean in Grand-Bassam" fetchpriority="high">
+  </picture>
   <div class="hero-text">
-    <span class="eyebrow">From Grand-Bassam to your door</span>
-    <h1>Natural treasures from the <em>Ivory Coast</em></h1>
-    <p>Pure beauty, beautiful fashion and pieces for the home, chosen by hand in Côte d'Ivoire and shipped across the United States.</p>
+    <h1>Natural treasures from the Ivory Coast</h1>
+    <p>Natural beauty, fashion and pieces for the home, chosen by hand in <span class="nowrap">Grand-Bassam</span> and shipped across the United States.</p>
     <div class="btns">
-      <a class="btn btn-solid" href="shop.html">Shop the Collection</a>
-      <a class="btn btn-ghost" href="#story">Our Story</a>
+      <a class="btn btn-solid" href="shop.html">Shop the collection</a>
+      <a class="btn btn-ghost" href="#story">Read our story</a>
     </div>
-  </div>
-  <div class="hero-art" aria-hidden="true">
-    <div class="frame"><img src="assets/logo-light.svg" alt=""><p>Crowned by nature</p></div>
   </div>
 </div>
 
 <section id="collections">
   <div class="wrap">
     <div class="head">
-      <span class="eyebrow">The Collections</span>
       <h2>Three ways to bring the coast home</h2>
       <p>Every piece is chosen by hand, from local makers, markets and artisans.</p>
     </div>
     <div class="cats">
-      <a class="cat" href="shop.html?c=beauty"><div class="cat-img"><span>I</span></div><h3>Natural Beauty</h3><p>Shea butter, black soap, oils and natural care.</p><span class="more">Shop Natural Beauty</span></a>
-      <a class="cat" href="shop.html?c=fashion"><div class="cat-img"><span>II</span></div><h3>Fashion</h3><p>Wax prints, head wraps and pieces for men and women.</p><span class="more">Shop Fashion</span></a>
-      <a class="cat" href="shop.html?c=home"><div class="cat-img"><span>III</span></div><h3>Home</h3><p>Tablecloths, textiles and handwoven pieces.</p><span class="more">Shop Home</span></a>
+      <a class="cat" href="shop.html?c=beauty"><div class="cat-img"><img src="assets/window-beauty.svg" alt=""></div><h3>Natural beauty</h3><p>Shea butter, black soap, oils and natural care.</p></a>
+      <a class="cat" href="shop.html?c=fashion"><div class="cat-img"><img src="assets/window-fashion.svg" alt=""></div><h3>Fashion</h3><p>Wax prints, head wraps and pieces for men and women.</p></a>
+      <a class="cat" href="shop.html?c=home"><div class="cat-img"><img src="assets/window-home.svg" alt=""></div><h3>Home</h3><p>Tablecloths, textiles and handwoven pieces.</p></a>
     </div>
   </div>
 </section>
 
 <section class="story" id="story">
   <div class="wrap story-inner">
-    <p class="story-quote">Pure, natural and made with care, straight from the source.</p>
+    <div class="story-art"><img src="assets/bassam.svg" alt="Drawing of an old arcaded house in Grand-Bassam, with green shutters, flowers and a palm tree" loading="lazy"></div>
     <div>
-      <span class="eyebrow">Our Story</span>
       <h2>From the Ivory Coast to America</h2>
       <p>Years ago, I was one of the first to bring natural beauty products from the Ivory Coast to customers across the United States. What began with shea butter and black soap grew into a community of loyal customers who wanted the real thing, straight from the source.</p>
       <p>The Coast &amp; Crown is the next chapter. From Grand-Bassam, I now bring you more of what I love: natural beauty, fashion and beautiful pieces for your home.</p>
@@ -72,17 +70,16 @@
 </section>
 
 <section>
-  <div class="wrap">
-    <div class="values">
-      <div class="value"><h4>Natural</h4><p>Pure ingredients, used for generations.</p></div>
-      <div class="value"><h4>Authentic</h4><p>Sourced directly in Côte d'Ivoire.</p></div>
-      <div class="value"><h4>Handmade</h4><p>Supporting local artisans and tailors.</p></div>
-      <div class="value"><h4>Delivered</h4><p>Packed with care and shipped to your door.</p></div>
-    </div>
+  <div class="wrap values">
+    <div class="value"><h3>Natural</h3><p>Pure ingredients, used for generations.</p></div>
+    <div class="value"><h3>Authentic</h3><p>Sourced directly in Côte d'Ivoire.</p></div>
+    <div class="value"><h3>Handmade</h3><p>Supporting local artisans and tailors.</p></div>
+    <div class="value"><h3>Delivered</h3><p>Packed with care and shipped to your door.</p></div>
   </div>
 </section>
 
 <section class="join">
+  <img src="images/bassam-sea.jpg" alt="" loading="lazy">
   <div class="wrap">
     <h2>Join The Coast &amp; Crown</h2>
     <p>Be the first to know about new arrivals and launch offers.</p>
@@ -107,7 +104,7 @@
       <li><a href="shop.html?c=beauty">Natural Beauty</a></li>
       <li><a href="shop.html?c=fashion">Fashion</a></li>
       <li><a href="shop.html?c=home">Home</a></li>
-      <li><a href="shop.html">Shop All</a></li></ul></div>
+      <li><a href="shop.html">Shop all</a></li></ul></div>
     <div><h4>Help</h4><ul>
       <li><a href="shipping.html">Shipping</a></li>
       <li><a href="returns.html">Returns &amp; Refunds</a></li>
@@ -120,7 +117,7 @@
 </footer>
 <div class="overlay"></div>
 <aside class="drawer" aria-label="Basket">
-  <div class="drawer-head"><h3>Your Basket</h3><button type="button" aria-label="Close basket">&times;</button></div>
+  <div class="drawer-head"><h3>Your basket</h3><button type="button" aria-label="Close basket">&times;</button></div>
   <div class="drawer-items"></div>
   <div class="drawer-foot">
     <div class="sum"><span>Subtotal</span><span class="sub-amount">$0.00</span></div>
@@ -132,9 +129,9 @@
   </div>
 </aside>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="js/config.js"></script>
-<script src="js/products.js"></script>
-<script src="js/data.js"></script>
-<script src="js/main.js"></script>
+<script src="js/config.js?v=3"></script>
+<script src="js/products.js?v=3"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/main.js?v=3"></script>
 </body>
 </html>

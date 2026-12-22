@@ -22,4 +22,4 @@ const PRODUCTS = [
     desc: "Handwoven by local artisans.", sample: true },
 ];
 
-const CATEGORY_LABELS = { beauty: "Natural Beauty", fashion: "Fashion", home: "Home" };
+const CATEGORY_LABELS = { beauty: "Natural beauty", fashion: "Fashion", home: "Home" };

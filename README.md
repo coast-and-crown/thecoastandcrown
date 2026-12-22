@@ -6,7 +6,7 @@ Online shop for **thecoastandcrown.com**: natural beauty, fashion and home piece
 - Logo files: `assets/` (letters converted to shapes, so they never depend on a font)
 - Products: `js/products.js` (sample data, only used if the database isn't connected)
 - Payments: PayPal, through the Supabase Edge Function in `supabase/functions/checkout/`
-- Fonts: Cormorant Garamond and Jost, both under the SIL Open Font License, self-hosted in `fonts/`
+- Fonts: Fraunces (soft, rounded) and Jost, both under the SIL Open Font License, self-hosted in `fonts/`
 
 ## Back store
 - `admin.html`: private back store (sign in, add/edit/hide/delete products, photos, prices, stock)

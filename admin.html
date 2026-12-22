@@ -6,7 +6,7 @@
 <title>Back Store | The Coast &amp; Crown</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=3">
 <style>
   body { background: var(--ivory); }
   main > section { padding: 0; }
@@ -20,7 +20,7 @@
   .panel h2 { font-size: 1.7rem; margin-bottom: 18px; }
   .muted { color: var(--muted); font-size: .92rem; }
   .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
-  .field label { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--brown); font-weight: 500; }
+  .field label { font-size: .98rem; color: var(--brown); font-weight: 500; }
   .field input, .field select, .field textarea { font: 16px var(--sans); padding: 12px 14px; border: 1px solid var(--line); background: #fff; color: var(--ink); min-height: 46px; }
   .field textarea { min-height: 96px; resize: vertical; }
   .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -39,7 +39,7 @@
   .prow { display: grid; grid-template-columns: 64px minmax(0, 2fr) minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
   .thumb { width: 64px; height: 80px; background: var(--ivory); border: 1px solid var(--line); object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: .65rem; color: var(--muted); text-align: center; }
   .prow h3 { font-family: var(--serif); font-weight: 500; font-size: 1.25rem; line-height: 1.2; }
-  .tag { display: inline-block; font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; padding: 3px 8px; border: 1px solid var(--line); color: var(--muted); margin-top: 4px; }
+  .tag { display: inline-block; font-size: .88rem; border-radius: 99px; padding: 2px 12px; border: 1px solid var(--line); color: var(--muted); margin-top: 4px; }
   .tag.off { border-color: #C9B9A6; background: var(--sand); }
   .tag.out { border-color: #A3261B; color: #A3261B; }
   .tag.low { border-color: #B07A1E; color: #8A5E12; }
@@ -47,12 +47,12 @@
   .stock button { width: 40px; height: 40px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 1.1rem; }
   .stock b { min-width: 2.2em; text-align: center; font-size: 1.05rem; }
   .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-  .small { min-height: 40px; padding: 0 14px; font-size: .68rem; }
+  .small { min-height: 40px; padding: 0 18px; font-size: .95rem; }
   .danger { border-color: #A3261B; color: #A3261B; background: #fff; }
   .danger.sure { background: #A3261B; color: #fff; }
   .preview { width: 120px; height: 150px; object-fit: cover; border: 1px solid var(--line); margin-top: 8px; }
   .tabs { display: flex; gap: 8px; margin-top: 28px; }
-  .tabs button { flex: 0 1 auto; background: #fff; border: 1px solid var(--line); padding: 0 22px; min-height: 46px; font: 500 .76rem var(--sans); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; color: var(--ink); }
+  .tabs button { flex: 0 1 auto; background: #fff; border: 1px solid var(--line); padding: 0 22px; min-height: 46px; font: 500 1rem var(--sans); border-radius: 99px; cursor: pointer; color: var(--ink); }
   .tabs button[aria-pressed="true"] { background: var(--brown); border-color: var(--brown); color: #fff; }
   .notice { border: 1px solid #B07A1E; background: #FFF4D6; color: #6B470C; padding: 12px 16px; margin-bottom: 16px; font-size: .95rem; }
   .notice.good { border-color: var(--accent); background: #EEF4F1; color: var(--accent); }
@@ -65,6 +65,8 @@
   .shipform { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .shipform input { font: 16px var(--sans); padding: 8px 12px; border: 1px solid var(--line); min-height: 44px; flex: 1 1 210px; min-width: 0; }
   .order .acts { justify-content: flex-start; margin-top: 10px; }
+  .panel { border-radius: 26px; } .stat, .notice { border-radius: 18px; } .thumb, .preview { border-radius: 14px; } .stock button { border-radius: 50%; }
+  .field input, .field select, .field textarea, .bar select, .shipform input { border-radius: 14px; }
   .hidden { display: none !important; }
   @media (max-width: 760px) {
     .row2, .stats { grid-template-columns: 1fr; }
@@ -174,9 +176,9 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="js/config.js"></script>
-<script src="js/products.js"></script>
-<script src="js/data.js"></script>
+<script src="js/config.js?v=3"></script>
+<script src="js/products.js?v=3"></script>
+<script src="js/data.js?v=3"></script>
 <script>
 {
   const $ = id => document.getElementById(id);

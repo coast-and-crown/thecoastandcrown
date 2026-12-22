@@ -80,7 +80,7 @@
       const sold = typeof p.stock === "number" && p.stock <= 0;
       return `<article class="card">
           <div class="card-img">
-            ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : '<span class="ph">Photo coming soon</span>'}
+            ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : `<img class="stand-in" src="assets/window-${esc(p.category)}.svg" alt=""><span class="ph">Photo coming soon</span>`}
             ${sold ? '<span class="badge">Sold out</span>' : p.sample ? '<span class="badge">Sample</span>' : ""}
           </div>
           <div class="card-body">
@@ -94,7 +94,7 @@
     }).join("") : '<p class="empty">New pieces are arriving soon.</p>';
     document.querySelectorAll(".filters button").forEach(b => b.classList.toggle("active", b.dataset.f === current));
     const title = $("#shop-title");
-    if (title) title.textContent = current === "all" ? "The Collection" : CATEGORY_LABELS[current];
+    if (title) title.textContent = current === "all" ? "The collection" : CATEGORY_LABELS[current];
   }
   document.querySelectorAll(".filters button").forEach(b =>
     b.addEventListener("click", () => { current = b.dataset.f; draw(); }));
