@@ -80,7 +80,7 @@
       const sold = typeof p.stock === "number" && p.stock <= 0;
       return `<article class="card">
           <div class="card-img">
-            ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : `<img class="stand-in" src="assets/window-${esc(p.category)}.svg" alt=""><span class="ph">Photo coming soon</span>`}
+            ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : `<img class="stand-in" src="${p.category === "beauty" ? "images/natural-beauty.webp" : `assets/window-${esc(p.category)}.svg`}" alt=""><span class="ph">Photo coming soon</span>`}
             ${sold ? '<span class="badge">Sold out</span>' : p.sample ? '<span class="badge">Sample</span>' : ""}
           </div>
           <div class="card-body">
