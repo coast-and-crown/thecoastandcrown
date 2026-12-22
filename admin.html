@@ -62,6 +62,7 @@
   .tabs { display: flex; gap: 8px; margin-top: 28px; }
   .tabs button { flex: 0 1 auto; background: #fff; border: 1px solid var(--line); padding: 0 22px; min-height: 46px; font: 500 1rem var(--sans); border-radius: 99px; cursor: pointer; color: var(--ink); }
   .tabs button[aria-pressed="true"] { background: var(--brown); border-color: var(--brown); color: #fff; }
+  @media (max-width: 600px) { .tabs { display: grid; grid-template-columns: 1fr 1fr; } }
   .notice { border: 1px solid #B07A1E; background: #FFF4D6; color: #6B470C; padding: 12px 16px; margin-bottom: 16px; font-size: .95rem; }
   .notice.good { border-color: var(--accent); background: #EEF4F1; color: var(--accent); }
   .order { border-top: 1px solid var(--line); padding: 20px 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.2fr); gap: 24px; }
@@ -129,7 +130,26 @@
 
   <!-- Dashboard -->
   <section id="v-dash" class="hidden">
-    <div class="tabs"><button type="button" id="tab-orders" aria-pressed="false">Orders <span id="n-ship"></span></button><button type="button" id="tab-products" aria-pressed="true">Products</button><button type="button" id="tab-list" aria-pressed="false">Email list</button></div>
+    <div class="tabs"><button type="button" id="tab-orders" aria-pressed="false">Orders <span id="n-ship"></span></button><button type="button" id="tab-products" aria-pressed="true">Products</button><button type="button" id="tab-list" aria-pressed="false">Email list</button><button type="button" id="tab-settings" aria-pressed="false">Settings</button></div>
+
+    <div id="p-settings" class="hidden">
+    <div class="panel" id="alerts">
+      <h2 style="margin-bottom:6px">Sale alerts</h2>
+      <p class="muted" id="al-text">Get an alert on this phone or computer for every paid order.</p>
+      <div class="alerts-row"><button class="btn btn-solid small" style="min-height:46px" type="button" id="al-phone">Turn on phone alerts</button>
+        <button class="btn btn-ghost small hidden" style="min-height:46px" type="button" id="al-test">Send me a test</button>
+        <button class="btn btn-ghost small" style="min-height:46px" type="button" id="al-sound" aria-pressed="false">Turn on cha-ching sound</button></div>
+      <p class="msg" id="al-msg" aria-live="polite"></p>
+    </div>
+    <form class="panel" id="ship-form">
+      <h2>US shipping price</h2>
+      <p class="muted">Charged once per order. Enter 0 for free shipping.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:12px">
+        <div class="field" style="margin:0"><label for="ship-price">Price per order (US$)</label><input id="ship-price" type="number" min="0" max="500" step="0.01" inputmode="decimal" required></div>
+        <button class="btn btn-solid" type="submit" id="ship-save">Save shipping price</button></div>
+      <p class="msg" id="ship-msg" aria-live="polite"></p>
+    </form>
+    </div>
 
     <div id="p-list" class="hidden"><div class="panel">
       <div class="bar"><div><h1>Email list</h1><p class="muted" id="sub-count"></p></div>
@@ -140,14 +160,6 @@
     </div></div>
 
     <div id="p-orders" class="hidden">
-    <div class="panel" id="alerts">
-      <h2 style="margin-bottom:6px">Sale alerts</h2>
-      <p class="muted" id="al-text">Get an alert on this phone or computer for every paid order.</p>
-      <div class="alerts-row"><button class="btn btn-solid small" style="min-height:46px" type="button" id="al-phone">Turn on phone alerts</button>
-        <button class="btn btn-ghost small hidden" style="min-height:46px" type="button" id="al-test">Send me a test</button>
-        <button class="btn btn-ghost small" style="min-height:46px" type="button" id="al-sound" aria-pressed="false">Turn on cha-ching sound</button></div>
-      <p class="msg" id="al-msg" aria-live="polite"></p>
-    </div>
     <div class="panel">
       <div class="bar">
         <div><h1>Orders</h1><p class="muted">Post the parcel, add the USPS tracking number, then email it to the customer.</p></div>
@@ -195,15 +207,6 @@
         <p class="msg" id="ed-msg" aria-live="polite"></p>
       </form>
     </div>
-
-    <form class="panel" id="ship-form">
-      <h2>US shipping price</h2>
-      <p class="muted">Charged once per order. Enter 0 for free shipping.</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:12px">
-        <div class="field" style="margin:0"><label for="ship-price">Price per order (US$)</label><input id="ship-price" type="number" min="0" max="500" step="0.01" inputmode="decimal" required></div>
-        <button class="btn btn-solid" type="submit" id="ship-save">Save shipping price</button></div>
-      <p class="msg" id="ship-msg" aria-live="polite"></p>
-    </form>
 
     <div class="panel">
       <div class="bar">
@@ -430,12 +433,13 @@
   // ---------- Orders ----------
   let orders = [], sure = null;
   const tab = t => {
-    for (const x of ["orders", "products", "list"]) { $("p-" + x).classList.toggle("hidden", x !== t); $("tab-" + x).setAttribute("aria-pressed", x === t); }
-    ({ products: load, orders: loadOrders, list: loadSubs })[t]();   // stock changes when orders come in
+    for (const x of ["orders", "products", "list", "settings"]) { $("p-" + x).classList.toggle("hidden", x !== t); $("tab-" + x).setAttribute("aria-pressed", x === t); }
+    ({ products: load, orders: loadOrders, list: loadSubs, settings: loadShipping })[t]();   // stock changes when orders come in
   };
   $("tab-orders").addEventListener("click", () => tab("orders"));
   $("tab-products").addEventListener("click", () => tab("products"));
   $("tab-list").addEventListener("click", () => tab("list"));
+  $("tab-settings").addEventListener("click", () => tab("settings"));
   $("o-filter").addEventListener("change", drawOrders);
   $("o-reload").addEventListener("click", () => { say("o-msg", ""); loadOrders(); checkPaypal(); });
 
