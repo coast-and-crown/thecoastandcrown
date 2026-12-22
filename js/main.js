@@ -44,8 +44,8 @@
     const box = $(".drawer-items");
     box.innerHTML = ids.length ? ids.map(id => {
       const p = product(id);
-      return `<div class="line"><div><strong>${esc(p.name)}</strong><br>${money(p.price)}</div>
-        <div class="qty"><button data-dec="${esc(id)}" aria-label="Remove one">−</button>${cart[id]}<button data-inc="${esc(id)}" aria-label="Add one"${cart[id] >= maxQty(p) ? " disabled" : ""}>+</button></div></div>`;
+      return `<div class="line"><img class="thumb" src="${esc(p.image || window.ccDb.standIn(p.category))}" alt=""><div class="line-info"><strong>${esc(p.name)}</strong><span class="line-price">${money(p.price * cart[id])}</span>
+        <div class="qty"><button data-dec="${esc(id)}" aria-label="Remove one ${esc(p.name)}">−</button><span>${cart[id]}</span><button data-inc="${esc(id)}" aria-label="Add one ${esc(p.name)}"${cart[id] >= maxQty(p) ? " disabled" : ""}>+</button><button class="remove" data-del="${esc(id)}" aria-label="Remove ${esc(p.name)}">Remove</button></div></div></div>`;
     }).join("") : '<p style="color:var(--muted);padding:14px 0">Your basket is empty.</p>';
     const cfg = window.CC_CONFIG || {}, flat = Number(cfg.shippingFlat ?? 7.95), freeAt = cfg.freeShippingOver == null ? Infinity : Number(cfg.freeShippingOver);
     const sub = ids.reduce((s, id) => s + product(id).price * cart[id], 0);
@@ -57,9 +57,10 @@
   }
 
   document.addEventListener("click", e => {
-    const t = e.target.closest("[data-add],[data-inc],[data-dec]");
+    const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-del]");
     if (!t || t.disabled) return;
-    const id = t.dataset.add || t.dataset.inc || t.dataset.dec, p = product(id);
+    const id = t.dataset.add || t.dataset.inc || t.dataset.dec || t.dataset.del, p = product(id);
+    if (t.dataset.del) { delete cart[id]; return saveCart(); }
     if (t.dataset.add && p) { cart[id] = Math.min((cart[id] || 0) + 1, maxQty(p)); saveCart(); openCart(); }
     if (t.dataset.inc && p) { cart[id] = Math.min(cart[id] + 1, maxQty(p)); saveCart(); }
     if (t.dataset.dec) { cart[id]--; if (cart[id] <= 0) delete cart[id]; saveCart(); }
@@ -80,7 +81,7 @@
       const sold = typeof p.stock === "number" && p.stock <= 0;
       return `<article class="card">
           <div class="card-img">
-            ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : `<img class="stand-in" src="${{ beauty: "images/natural-beauty.webp", hair: "images/hair-care.webp" }[p.category] || `assets/window-${esc(p.category)}.svg`}" alt=""><span class="ph">Photo coming soon</span>`}
+            ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : `<img class="stand-in" src="${esc(window.ccDb.standIn(p.category))}" alt=""><span class="ph">Photo coming soon</span>`}
             ${sold ? '<span class="badge">Sold out</span>' : p.sample ? '<span class="badge">Sample</span>' : ""}
           </div>
           <div class="card-body">
@@ -117,6 +118,7 @@
   draw("loading");
   window.ccDb.loadProducts().then(r => {
     items = r.products;
+    if (r.settings) document.querySelectorAll(".ship-rate").forEach(el => el.textContent = r.settings.shippingFlat ? `${money(r.settings.shippingFlat)} per order, whatever its size` : "free at the moment");
     if (r.settings) Object.assign(window.CC_CONFIG, r.settings);   // shipping rates from the database
     draw();
     renderCart();

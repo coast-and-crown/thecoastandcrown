@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const money = n => "$" + Number(n).toFixed(2);
   const db = window.ccDb, form = $("co-form");
-  let cart = {}, clientId = "", test = false, sdk = null, busy = false;
+  let cart = {}, live = new Map(), rates = null, clientId = "", test = false, sdk = null, busy = false;
   try { cart = JSON.parse(localStorage.getItem("cc_cart") || "{}"); } catch (e) {}
   const items = () => Object.entries(cart).map(([id, qty]) => ({ id, qty }));
   $("year").textContent = new Date().getFullYear();
@@ -25,19 +25,43 @@
       clientId = cfg.clientId; test = cfg.test;
       $("co-test").classList.toggle("hidden", !cfg.test);
       // forget pieces that are no longer on sale
-      const live = new Map(prod.products.filter(p => p.stock > 0).map(p => [p.id, p]));
+      rates = prod.settings;
+      live = new Map(prod.products.filter(p => p.stock > 0).map(p => [p.id, p]));
       for (const id of Object.keys(cart)) if (!live.has(id)) delete cart[id]; else cart[id] = Math.min(cart[id], live.get(id).stock);
       if (!items().length) return stop("The pieces in your basket have sold out.");
-      let sub = 0;
-      $("co-items").replaceChildren(...items().map(({ id, qty }) => {
-        const p = live.get(id), row = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span");
-        row.className = "line"; a.textContent = `${p.name} × ${qty}`; b.textContent = money(p.price * qty); sub += p.price * qty;
-        row.append(a, b); return row;
-      }));
-      $("t-sub").textContent = money(sub);
+      preview();
       tax.data.forEach(t => $("c-county").add(new Option(t.county, t.county)));
       $("co-state").classList.add("hidden"); $("co-body").classList.remove("hidden");
     } catch (e) { stop(e.message); }
+  }
+
+  // The basket lines with + and − buttons, and the amounts we know before the address
+  function preview() {
+    let sub = 0;
+    $("co-items").replaceChildren(...items().map(({ id, qty }) => {
+      const p = live.get(id), row = document.createElement("div"), info = document.createElement("div"), name = document.createElement("strong"), pic = document.createElement("img"), gone = document.createElement("button"), price = document.createElement("span"), box = document.createElement("div"), n = document.createElement("span");
+      const button = (label, text, step, off) => { const x = document.createElement("button"); x.type = "button"; x.textContent = text; x.setAttribute("aria-label", `${label} ${p.name}`); x.disabled = off; x.addEventListener("click", () => step(id)); return x; };
+      row.className = "line"; name.textContent = p.name; pic.className = "thumb"; pic.alt = ""; pic.src = p.image || window.ccDb.standIn(p.category);
+      price.textContent = money(p.price * qty); price.className = "line-price";
+      gone.type = "button"; gone.className = "remove"; gone.textContent = "Remove"; gone.setAttribute("aria-label", `Remove ${p.name}`); gone.addEventListener("click", () => edit(id, -qty));
+      info.className = "line-info"; sub += p.price * qty;
+      box.className = "qty"; n.textContent = qty;
+      box.append(button("Remove one", "−", x => edit(x, -1), false), n, button("Add one", "+", x => edit(x, 1), qty >= p.stock));
+      box.append(gone); info.append(name, price, box); row.append(pic, info); return row;
+    }));
+    const flat = rates ? rates.shippingFlat : null, free = rates && rates.freeShippingOver !== null && sub >= rates.freeShippingOver;
+    const ship = free ? 0 : flat;
+    $("t-sub").textContent = money(sub);
+    $("t-ship").textContent = ship === null ? "—" : ship ? money(ship) : "Free";
+    $("t-taxl").textContent = "Sales tax"; $("t-tax").textContent = $("c-state").value && $("c-state").value !== "NC" ? money(0) : "NC orders only";
+    $("t-total").textContent = ship === null ? "—" : money(sub + ship);
+  }
+  function edit(id, step) {
+    if (busy) return;
+    cart[id] += step; if (cart[id] <= 0) delete cart[id];
+    try { localStorage.setItem("cc_cart", JSON.stringify(cart)); } catch (e) {}
+    if (!items().length) return stop("Your basket is empty.");
+    changed();
   }
 
   const customer = () => Object.fromEntries(new FormData(form));
@@ -47,7 +71,7 @@
     $("county-field").classList.toggle("hidden", !nc); $("c-county").required = nc;
     if (!nc) $("c-county").value = "";
     $("co-pay").classList.add("hidden"); $("co-next").classList.remove("hidden");
-    ["t-ship", "t-tax", "t-total"].forEach(x => $(x).textContent = "—"); $("t-taxl").textContent = "Sales tax";
+    preview();
     say("");
   }
   form.addEventListener("input", changed); form.addEventListener("change", changed);

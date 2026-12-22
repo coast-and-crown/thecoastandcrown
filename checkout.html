@@ -8,7 +8,7 @@
 <meta name="description" content="Secure checkout with PayPal.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/fraunces-latin-soft-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body>
 <div class="announce">We ship all over the world</div>
@@ -32,7 +32,7 @@
 <main>
 <div class="page-head wrap"><h1 id="co-title">Checkout</h1></div>
 <div class="wrap">
-  <p class="test-bar hidden" id="co-test">TEST MODE. No real money moves. Pay with a PayPal Sandbox account.</p>
+  <p class="test-bar hidden" id="co-test">TEST MODE. No real money moves. Use a PayPal test card, never your own.</p>
   <p class="empty" id="co-state" aria-live="polite">Loading your basket…</p>
   <div class="checkout-grid hidden" id="co-body">
     <form id="co-form" novalidate>
@@ -53,8 +53,9 @@
       <p class="msg" id="co-msg" role="alert"></p>
     </form>
     <aside class="summary" aria-label="Order summary">
-      <h2>Your order</h2>
+      <div class="treasure-head"><h2>Your Ivory Coast treasures</h2><p>Packed with care, just for you</p></div>
       <div id="co-items"></div>
+      <p class="more-link"><a href="shop.html">Add another treasure</a></p>
       <div class="sum"><span>Subtotal</span><span id="t-sub">—</span></div>
       <div class="sum"><span>US shipping (USPS)</span><span id="t-ship">—</span></div>
       <div class="sum"><span id="t-taxl">Sales tax</span><span id="t-tax">—</span></div>
@@ -93,9 +94,9 @@
   <p class="copy wrap">&copy; <span id="year"></span> The Coast &amp; Crown. All rights reserved.</p>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=10"></script>
-<script src="js/products.js?v=10"></script>
-<script src="js/data.js?v=10"></script>
-<script src="js/checkout.js?v=13"></script>
+<script src="js/config.js?v=15"></script>
+<script src="js/products.js?v=15"></script>
+<script src="js/data.js?v=15"></script>
+<script src="js/checkout.js?v=15"></script>
 </body>
 </html>

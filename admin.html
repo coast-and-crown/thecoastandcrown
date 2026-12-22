@@ -6,7 +6,7 @@
 <title>Back Store | The Coast &amp; Crown</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=15">
 <style>
   body { background: #fff; }
   main > section { padding: 0; }
@@ -162,6 +162,15 @@
       </form>
     </div>
 
+    <form class="panel" id="ship-form">
+      <h2>US shipping price</h2>
+      <p class="muted">Charged once per order. Enter 0 for free shipping.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:12px">
+        <div class="field" style="margin:0"><label for="ship-price">Price per order (US$)</label><input id="ship-price" type="number" min="0" max="500" step="0.01" inputmode="decimal" required></div>
+        <button class="btn btn-solid" type="submit" id="ship-save">Save shipping price</button></div>
+      <p class="msg" id="ship-msg" aria-live="polite"></p>
+    </form>
+
     <div class="panel">
       <div class="bar">
         <h2 style="margin:0">All products</h2>
@@ -176,9 +185,9 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=10"></script>
-<script src="js/products.js?v=10"></script>
-<script src="js/data.js?v=10"></script>
+<script src="js/config.js?v=15"></script>
+<script src="js/products.js?v=15"></script>
+<script src="js/data.js?v=15"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -190,6 +199,18 @@
 
   const show = v => ["v-setup", "v-login", "v-dash"].forEach(x => $(x).classList.toggle("hidden", x !== v));
   const say = (el, text, kind) => { $(el).textContent = text; $(el).className = "msg" + (kind ? " " + kind : ""); };
+
+  async function loadShipping() {
+    const { data } = await db.from("shop_settings").select("shipping_flat");
+    if (data && data[0]) $("ship-price").value = Number(data[0].shipping_flat).toFixed(2);
+  }
+  $("ship-form").addEventListener("submit", async e => {
+    e.preventDefault(); $("ship-save").disabled = true; say("ship-msg", "Saving…");
+    const { data, error } = await db.rpc("admin_set_shipping", { p_flat: Number($("ship-price").value) });
+    $("ship-save").disabled = false;
+    if (error) return say("ship-msg", error.code === "P0001" ? error.message : "That didn't save. Please try again.", "err");
+    say("ship-msg", Number(data) ? `Saved. Customers now pay ${money(data)} per order.` : "Saved. US shipping is now free.", "ok");
+  });
 
   async function start() {
     if (!db) return show("v-setup");
@@ -207,7 +228,7 @@
     $("who").textContent = session.user.email;
     $("signout").classList.remove("hidden");
     show("v-dash");
-    load(); loadOrders(); checkPaypal();
+    load(); loadShipping(); loadOrders(); checkPaypal();
   }
 
   $("login-form").addEventListener("submit", async e => {

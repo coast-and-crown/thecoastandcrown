@@ -42,5 +42,7 @@ window.ccDb = (function () {
     if (!res.ok) throw Object.assign(new Error(data.error || "Something went wrong. Please try again."), { code: data.code });
     return data;
   }
-  return { client, ready, loadProducts, checkout };
+  // The drawing shown while a product has no photo
+  const standIn = c => ({ beauty: "images/natural-beauty.webp", hair: "images/hair-care.webp" })[c] || `assets/window-${c}.svg`;
+  return { client, ready, loadProducts, checkout, standIn };
 })();

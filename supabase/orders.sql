@@ -302,3 +302,16 @@ do $$ declare f record; begin
     else execute format('grant execute on function %s to service_role', f.sig); end if;
   end loop;
 end $$;
+
+-- The back store can change the US shipping price (0 = free)
+create or replace function public.admin_set_shipping(p_flat numeric) returns numeric
+language plpgsql security definer set search_path = '' as $$
+declare v numeric;
+begin
+  if not public.is_shop_admin() then raise exception 'Not allowed.' using errcode = '42501'; end if;
+  if p_flat is null or p_flat < 0 or p_flat > 500 then raise exception 'Enter a price between 0 and 500.'; end if;
+  update public.shop_settings set shipping_flat = round(p_flat, 2) where id returning shipping_flat into v;
+  return v;
+end $$;
+revoke all on function public.admin_set_shipping(numeric) from public, anon;
+grant execute on function public.admin_set_shipping(numeric) to authenticated;
