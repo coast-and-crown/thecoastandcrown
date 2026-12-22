@@ -100,10 +100,16 @@
     b.addEventListener("click", () => { current = b.dataset.f; draw(); }));
 
   const form = $("#join-form");
-  if (form) form.addEventListener("submit", e => {
+  if (form) form.addEventListener("submit", async e => {
     e.preventDefault();
-    $(".form-note").textContent = "Thank you. Email sign-up opens very soon.";
-    form.reset();
+    const btn = $("button", form), note = $(".form-note"), fail = "That didn't work. Please try again in a moment.";
+    btn.disabled = true; note.textContent = "One moment…";
+    try {
+      const { error } = window.ccDb.client ? await window.ccDb.client.rpc("join_list", { p_email: $("#email").value }) : { error: {} };
+      note.textContent = !error ? "Thank you. You're on the list." : error.code === "P0001" ? error.message : fail;
+      if (!error) form.reset();
+    } catch (err) { note.textContent = fail; }
+    btn.disabled = false;
   });
 
   const yr = $("#year"); if (yr) yr.textContent = new Date().getFullYear();

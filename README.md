@@ -19,4 +19,5 @@ Online shop for **thecoastandcrown.com**: natural beauty, fashion and home piece
 - `supabase/functions/checkout/index.ts`: talks to PayPal. Deploy with "Verify JWT" OFF (it does its own checks)
 - Secrets, in Supabase > Edge Functions > Secrets only: `PAYPAL_SANDBOX_CLIENT_ID`, `PAYPAL_SANDBOX_SECRET`, `PAYPAL_LIVE_SECRET`, and `PAYPAL_LIVE_CLIENT_ID` if it differs from the one in the function
 - Shop mode, in the `shop_settings` table: `sandbox` (only the signed-in admin can check out, pretend money), `live`, or `closed`
+- `supabase/subscribers.sql`: the email sign-up list, shown in the back store under "Email list"
 - NC tax rates are in the `nc_tax_rates` table, from ncdor.gov. Check for changes every quarter

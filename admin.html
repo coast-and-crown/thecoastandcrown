@@ -102,7 +102,15 @@
 
   <!-- Dashboard -->
   <section id="v-dash" class="hidden">
-    <div class="tabs"><button type="button" id="tab-orders" aria-pressed="false">Orders <span id="n-ship"></span></button><button type="button" id="tab-products" aria-pressed="true">Products</button></div>
+    <div class="tabs"><button type="button" id="tab-orders" aria-pressed="false">Orders <span id="n-ship"></span></button><button type="button" id="tab-products" aria-pressed="true">Products</button><button type="button" id="tab-list" aria-pressed="false">Email list</button></div>
+
+    <div id="p-list" class="hidden"><div class="panel">
+      <div class="bar"><div><h1>Email list</h1><p class="muted" id="sub-count"></p></div>
+        <button class="btn btn-solid" type="button" id="sub-copy">Copy all addresses</button></div>
+      <p class="muted">Put the addresses in Bcc, never in To or Cc, so people don't see each other's.</p>
+      <p class="msg" id="sub-msg" aria-live="polite"></p>
+      <div id="sublist"></div>
+    </div></div>
 
     <div id="p-orders" class="hidden"><div class="panel">
       <div class="bar">
@@ -343,11 +351,12 @@
   // ---------- Orders ----------
   let orders = [], sure = null;
   const tab = t => {
-    for (const x of ["orders", "products"]) { $("p-" + x).classList.toggle("hidden", x !== t); $("tab-" + x).setAttribute("aria-pressed", x === t); }
-    t === "products" ? load() : loadOrders();   // stock changes when orders come in
+    for (const x of ["orders", "products", "list"]) { $("p-" + x).classList.toggle("hidden", x !== t); $("tab-" + x).setAttribute("aria-pressed", x === t); }
+    ({ products: load, orders: loadOrders, list: loadSubs })[t]();   // stock changes when orders come in
   };
   $("tab-orders").addEventListener("click", () => tab("orders"));
   $("tab-products").addEventListener("click", () => tab("products"));
+  $("tab-list").addEventListener("click", () => tab("list"));
   $("o-filter").addEventListener("change", drawOrders);
   $("o-reload").addEventListener("click", () => { say("o-msg", ""); loadOrders(); checkPaypal(); });
 
@@ -437,6 +446,38 @@
     clearTimeout(sure); sure = null; b.textContent = "Delete test orders"; b.classList.remove("sure");
     const { data, error } = await db.rpc("admin_clear_test_orders");
     say("o-msg", error ? "Test orders couldn't be deleted." : `${data} test order(s) deleted and their stock put back.`, error ? "err" : "ok"); loadOrders();
+  });
+
+  // ---------- Email list ----------
+  let subs = [], subSure = null;
+  async function loadSubs() {
+    subs = [];
+    for (let from = 0; ; from += 1000) {   // the database hands over 1000 at a time
+      const { data, error } = await db.from("subscribers").select("id,email,created_at").order("created_at", { ascending: false }).order("id").range(from, from + 999);
+      if (error) return say("sub-msg", "Couldn't load the list. Please reload the page.", "err");
+      subs.push(...data);
+      if (data.length < 1000) break;
+    }
+    drawSubs();
+  }
+  function drawSubs() {
+    $("sub-count").textContent = subs.length === 1 ? "1 person" : `${subs.length} people`;
+    $("sub-copy").disabled = !subs.length;
+    $("sublist").innerHTML = subs.map(s => `<div class="bar" style="border-top:1px solid var(--line);padding:10px 0;margin:0">
+      <span style="overflow-wrap:anywhere">${esc(s.email)} <span class="muted">${esc(new Date(s.created_at).toLocaleDateString("en-US", { dateStyle: "medium" }))}</span></span>
+      <button class="btn small danger${subSure === s.id ? " sure" : ""}" type="button" data-sub="${s.id}">${subSure === s.id ? "Click again to remove" : "Remove"}</button></div>`).join("") || '<p class="muted" style="padding:14px 0">Nobody has signed up yet.</p>';
+  }
+  $("sub-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(subs.map(s => s.email).join(", ")); say("sub-msg", `${subs.length} address(es) copied.`, "ok"); }
+    catch (e) { say("sub-msg", "Your browser blocked copying. Please select the addresses by hand.", "err"); }
+  });
+  $("sublist").addEventListener("click", async e => {
+    const id = e.target.closest("button")?.dataset.sub; if (!id) return;
+    if (subSure !== id) { subSure = id; drawSubs(); setTimeout(() => { if (subSure === id) { subSure = null; drawSubs(); } }, 4000); return; }
+    subSure = null;
+    const { error } = await db.from("subscribers").delete().eq("id", id);
+    say("sub-msg", error ? "That address couldn't be removed." : "Removed.", error ? "err" : "ok");
+    loadSubs();
   });
 
   start();

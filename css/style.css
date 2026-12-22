@@ -93,6 +93,8 @@ section { padding: 110px 0; }
 .join input { flex: 1; min-width: 0; padding: 0 18px; min-height: 52px; border: 0; background: transparent; color: #fff; font: 1rem var(--sans); }
 .join input::placeholder { color: rgba(247,241,234,.75); }
 .join button { background: var(--ivory); color: var(--accent); border: 0; padding: 0 26px; font: 500 .75rem var(--sans); letter-spacing: .2em; text-transform: uppercase; cursor: pointer; }
+.join .join-small { font-size: .85rem; margin: 6px 0 0; }
+.join-small a { border-bottom: 1px solid currentColor; }
 .form-note { margin-top: 16px; font-size: .9rem; min-height: 1.4em; }
 
 .page-head { text-align: center; padding: 80px 0 40px; }
